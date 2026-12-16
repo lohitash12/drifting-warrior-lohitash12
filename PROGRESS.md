@@ -6,7 +6,7 @@
 ## Phase 1 — Core Engine, Tuned 1.4x Movement, Difficulty & LowRender (M001–M040)
 - [x] M001: Fresh Project Scaffold (Start From 0) — package.json (React 19, Vite 6, TS 5.7, Playwright), flat tsconfig.json, vite.config.ts, index.html (local favicon/icons), minimal src/main.tsx & src/App.tsx mounting #root.
 - [x] M002: Core Folders & Typed EventBus — Create src/engine/core/EventBus.ts (typed pub/sub bus) and baseline modular directories (src/engine/, src/ui/, src/data/, src/state/, src/net/).
-- [ ] M003: Fixed-Timestep GameLoop — Pure TypeScript src/engine/core/GameLoop.ts running on requestAnimationFrame with dt=1/60, clamped max frame delta 0.05s, pause/resume, rolling FPS tracker, and tickCount.
+- [x] M003: Fixed-Timestep GameLoop — Pure TypeScript src/engine/core/GameLoop.ts running on requestAnimationFrame with dt=1/60, clamped max frame delta 0.05s, pause/resume, rolling FPS tracker, and tickCount.
 - [ ] M004: Crisp Pixel Canvas Shell & QA Bridge — 640x360 integer-scaled HTML5 canvas (image-rendering: pixelated, imageSmoothingEnabled=false), thin React shell, and src/engine/core/QaBridge.ts exposing window.__DW_QA__.getSnapshot().
 - [ ] M005: Readable 1.4x Exploration Camera & Look-Ahead — src/engine/core/Camera.ts defaulting to 1.4x exploration zoom (bounds 1.0x–1.6x, 1.0x boss mode), 28x18 deadzone, velocity look-ahead (36x22), 6.5/s damping, draw-time pixel rounding, world-edge clamps, and camera { x, y, zoom } in window.__DW_QA__.getSnapshot().
 - [ ] M006: 5-Layer Parallax Sky & Horizon Renderer — Aerial-perspective 5-layer parallax math (0.05x/0.15x/0.35x/0.65x/1.0x) rendering Low Crown sky gradient (#2B3359->#6A7AA6) with 2x2 Bayer dithering and layered silhouettes.

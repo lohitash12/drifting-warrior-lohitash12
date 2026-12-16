@@ -5,6 +5,17 @@ export type {
   EventHandler,
   Unsubscribe,
 } from './core/EventBus';
+export {
+  DEFAULT_MAX_SUB_STEPS,
+  FIXED_TIMESTEP_SEC,
+  GameLoop,
+  MAX_FRAME_DELTA_SEC,
+} from './core/GameLoop';
+export type {
+  GameLoopCallbacks,
+  GameLoopOptions,
+  GameLoopSnapshot,
+} from './core/GameLoop';
 
 export const ENGINE_CONSTANTS = {
   FIXED_TIMESTEP_SEC: 1 / 60,
