@@ -1,0 +1,12 @@
+name = "dw-cron-trigger"
+main = "dw-cron-trigger.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["27 * * * *"]
+
+[vars]
+GH_OWNER = "lohitash12"
+GH_REPO = "drifting-warrior-lohitash12"
+GH_WORKFLOW = "auto-build.yml"
+GH_BRANCH = "main"

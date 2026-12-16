@@ -1,0 +1,1088 @@
+# Drifting Warrior — 1,060-Milestone Ultimate Full-Scope Atomic Autonomous Cloud Build Checklist (v12.6 — 50–100 Hour + Expansion Edition)
+
+> **Auto-Builder Rule:** All **1,060 atomic milestones (`M001`–`M1060`)** are scoped to 1–3 focused files (~120–260 lines) so **2 milestones complete per run on `gemini-4-hydrogen (XHIGH)` in under 50,000 total output tokens** without ever sacrificing the full **50–100 hour campaign**, **48 sub-zones**, **4 Difficulty Modes**, or **Low-Spec Fast-Render Mode**. Every single milestone passes Destructive-Truncation Guard, JSON Pre-Check, strict TypeScript (client + server), `npm run build`, and the **18-Test Human-Grade Superhuman Playwright QA Suite (`tests/smoke.spec.ts`)** before committing.
+
+
+## Phase 1 — Core Engine, Tuned 1.4x Movement, Difficulty & LowRender (M001–M040)
+- [ ] M001: Fresh Project Scaffold (Start From 0) — package.json (React 19, Vite 6, TS 5.7, Playwright), flat tsconfig.json, vite.config.ts, index.html (local favicon/icons), minimal src/main.tsx & src/App.tsx mounting #root.
+- [ ] M002: Core Folders & Typed EventBus — Create src/engine/core/EventBus.ts (typed pub/sub bus) and baseline modular directories (src/engine/, src/ui/, src/data/, src/state/, src/net/).
+- [ ] M003: Fixed-Timestep GameLoop — Pure TypeScript src/engine/core/GameLoop.ts running on requestAnimationFrame with dt=1/60, clamped max frame delta 0.05s, pause/resume, rolling FPS tracker, and tickCount.
+- [ ] M004: Crisp Pixel Canvas Shell & QA Bridge — 640x360 integer-scaled HTML5 canvas (image-rendering: pixelated, imageSmoothingEnabled=false), thin React shell, and src/engine/core/QaBridge.ts exposing window.__DW_QA__.getSnapshot().
+- [ ] M005: Readable 1.4x Exploration Camera & Look-Ahead — src/engine/core/Camera.ts defaulting to 1.4x exploration zoom (bounds 1.0x–1.6x, 1.0x boss mode), 28x18 deadzone, velocity look-ahead (36x22), 6.5/s damping, draw-time pixel rounding, world-edge clamps, and camera { x, y, zoom } in window.__DW_QA__.getSnapshot().
+- [ ] M006: 5-Layer Parallax Sky & Horizon Renderer — Aerial-perspective 5-layer parallax math (0.05x/0.15x/0.35x/0.65x/1.0x) rendering Low Crown sky gradient (#2B3359->#6A7AA6) with 2x2 Bayer dithering and layered silhouettes.
+- [ ] M007: Unified InputManager (Keyboard, Mouse Cursor Aim & Multi-Touch Pointer Aim) — src/engine/core/InputManager.ts with locked zero-conflict remappable PC controls (A/D or Left/Right walk, Space GroundJump ONLY, KeyT default Pulse-Thrust Drift aimed toward world-projected mouse cursor, Shift Air-Brake, Right-Click/E Hat/Possession, Left-Click/J Attack, F, Q, R, C, V, 1-9, I, M, B, H, F8, F9, Escape, prevent contextmenu) plus independent multi-touch pointerId tracking for mobile second-finger aim and directional-arrow fallback.
+- [ ] M008: 120ms Input Buffering & Safe Vector Normalization — 120ms action buffer for jump/thrust/hat/interact and unit-normalized 2D thrust vector with zero-vector guard against opposing-key NaN.
+- [ ] M009: Readable 32x32 Hero Entity & Shaded Round Sprite — 32x32 round hero (20x20 body, 24x9 wide-brimmed ancient hat, 6x5 dual nozzles, 16x18 hitbox, 3-tone shading, 1px #1A1E33 outline — zero #000000) spawned cleanly atop a solid Low Crown stone floor pad, exposing heroSpriteSize: 32 in window.__DW_QA__.getSnapshot().
+- [ ] M010: Solid Floor & Tile AABB Collision Solver (BEFORE Pulse-Thrust) — src/engine/physics/CollisionSolver.ts with separated X/Y AABB resolution against floor pads, walls, and ceilings so the hero stands flush on solid ground with zero floor-sinking or tunneling, wiring floorY and baseline player { x, y, vx, vy, width, height, grounded, state } into window.__DW_QA__.getSnapshot().
+- [ ] M011: Cursor-Aimed Slightly-Slippery Pulse-Thrust Drifting Jump Physics (KeyT Default) — src/engine/physics/PlayerController.ts implementing discrete KeyT thruster pulses (NOT continuous flying/hovering!): 265 px/s upward-biased directional pull aimed toward world-space cursor (or mobile second-finger / directional-arrow fallback), 0.38x horizontal momentum carryover + light 1.8 coasting air drag for signature slightly-slippery drift, real 440 px/s^2 gravity fall after the 140ms pulse, mid-air re-thrust chaining from current position, and 140ms anti-double-tap cooldown + 100ms input buffer wired to window.__DW_QA__.player.
+- [ ] M012: Pulse-Thrust Exhaust Particles, Aim Arc Indicator & Posture Tilt — Pooled dual-nozzle burst flames, subtle cursor/finger directional thrust indicator, teal/gold pulse core flares, and velocity-tilted hero posture rendering.
+- [ ] M013: Segmented Thruster Stamina Pool & Pulse-Drain Telemetry — 0–100 starting stamina pool (expandable to 220 via Ancient Art #1 + 5 AI-Guarded Stamina Core Vaults), flat 22 stamina cost per KeyT thrust pulse (usable from ground or mid-air; 0 stamina for Space ground jump), segmented bar notches, <25 amber warning pulse + triangle alert icon, and window.__DW_QA__.setStaminaForTest().
+- [ ] M014: Stamina Depletion & StaminaFall Gravity Lock — At stamina <= 0 enter StaminaFall (isStaminaLocked=true), gravity 680 (terminal 310), responsive air steering 260, sputtering gray smoke, and zero fall damage.
+- [ ] M015: Tight Hollow-Knight/Lost-Crown Ground Traction & Rapid Stamina Recharge — Crisp ground traction (walk 105, accel 900, decel 1150, brief 90ms post-drift landing settle), rapid ground recharge +55/s, and thruster unlock at stamina >= 22 (1 pulse / 20%).
+- [ ] M016: Separate Ground Jump (Space, Zero Stamina), Variable Height & Coyote Time — Dedicated Space jump impulse -245 (strictly separate from KeyT thrust, 0 stamina cost), early-release multiplier x0.48, 100ms coyote time, and 120ms buffered jump.
+- [ ] M017: Slopes (45/26.5 Deg) & One-Way Drop-Through Platforms — Smooth slope surface snapping (0.90x uphill / 1.05x downhill) and one-way platforms supporting S+Space 220ms drop-through.
+- [ ] M018: Moving Platforms & Celeste-Style 3px Corner Nudging — Apply moving-platform frame deltas before AABB resolution and nudge outer <=3px corner overlaps cleanly into gaps.
+- [ ] M019: Precision Air-Brake (Cancels Slippery Drift), Wall-Slide & Elastic Wall Bounce — Shift Air-Brake damping 10.5 (kills slippery drift <6 px/s immediately), wall-slide cap 80 px/s, and high-speed wall bounce restitution 0.32.
+- [ ] M020: Movement Juice & Micro Feedback — Landing squash (1.20,0.80) and jump stretch (0.85,1.16) over 140ms, 50ms hit-stop, 2.5px decaying screen-shake, and landing dust puffs.
+- [ ] M021: 14-State Player State Machine Formalization — Wire all 14 canonical Doc 05 Player Movement States cleanly inside PlayerController.ts with deterministic transitions and state telemetry.
+- [ ] M022: Four Canonical Difficulty Modes Engine — src/state/DifficultyManager.ts implementing live-switchable Explorer, Balanced, Veteran, and Timeless presets (exact Doc 06 Section 15 multipliers) wired to window.__DW_QA__.verifyDifficultyAndLowRender().
+- [ ] M023: Low-Spec Fast-Render Mode & Auto-FPS Drop Guard — src/engine/render/RenderQuality.ts implementing High, Balanced, and LowRender presets (3-layer cached parallax, lighting/bloom bypass, 60-particle cap, F8 toggle, <48 FPS 5s auto-guard).
+- [ ] M024: Thin React Core HUD (Segmented Stamina Notches), Difficulty Badge & Pause Overlay — src/ui/hud/CoreHud.tsx displaying segmented stamina bar (tick notch per 22-stamina KeyT pulse, <25 amber pulse + triangle), HP bar, Repair Charges, active Difficulty/LowRender quick toggles, and Escape pause menu.
+- [ ] M025: CHECKPOINT LOCK 1 (M025) — Low Crown Movement Playground: Slopes, platforms, vertical shafts, stamina pads, Difficulty/LowRender live verification, and full Phase 1A Playwright feel audit.
+- [ ] M026: Biome Physics Core Framework — src/engine/physics/BiomePhysics.ts providing clean environmental modifier volumes (water, wind, heat/shade, gravity) consumed by PlayerController.
+- [ ] M027: Underwater Buoyancy & Fluid Physics — Zero oxygen-death meter; 0.78x max speed, fluid drag 4.2, upward buoyancy -35, 0.75x stamina drain, and pixel bubble particles for Rootwater & Drowned Archive.
+- [ ] M028: Wind Tunnels & Explicit Calm Pockets — Directional wind force 320 (capped 185 px/s drift), streaked wind ribbons, and solid wind-breaks carving 0-force calm recharge pockets.
+- [ ] M029: Heat & Shade Thermal Gauge System — Direct sun shafts incrementing heatGauge (+14/s), shade cooling (-35/s), >80 stamina penalty (1.35x), 100 heat damage (6 HP/s), and Thermal Core / Amber Salve immunity.
+- [ ] M030: Gravity-Reversal Zones — Invert airborne drift/fall gravity (-440 / -680), flip hero sprite vertically, allow ceiling walking/jumping without inverting horizontal or cursor aim directions.
+- [ ] M031: Core Hazards Framework & Music-Timed Poles/Gates — src/engine/mechanics/Hazards.ts base manager plus beat-synced poles and closing blast gates with 0.5-beat visual warning cues.
+- [ ] M032: Core Hazards Pack: Moving Rock Formations & Spinning Rings — Patrol/pendulum boulders (18 dmg + 220 px/s knockback) and rotating hazard rings (1.4–2.6 rad/s, tumble bounce).
+- [ ] M033: Core Hazards Pack: Collapsing Platforms & Timed Electric Fields — 0.65s shake-drop-3s-respawn platforms and 2.0s ON / 1.5s OFF electric fields (0.45s telegraph, Scout Drone cloakable).
+- [ ] M034: Optional/Story Hazards Pack: Floating Debris & Proximity Minefields — Buoyant bobbing debris clusters and 500ms-arming proximity mines (44px burst, destructible by Hat or Shield reflection).
+- [ ] M035: Optional/Story Hazards Pack: Timed Laser / Energy Traps — Emitter pairs with 550ms dotted telegraph -> 1.2s plasma beam (Shield Sphere reflectable, Scout Drone cloakable).
+- [ ] M036: Traversal Gadgets: Bounce Pads, Conveyors & Narrow Boost Gates — Elastic bounce launch (320 px/s), grounded conveyors (±90 px/s), and flappy-style Boost Gates (+40 stamina + 0.7s surge) + window.__DW_QA__.verifyCoreAndGauntletHazards().
+- [ ] M037: Sanctuary Rest Pads & Repair Charge Healing — Carved Sanctuary Pads (KeyF refill HP/stamina/Repair Charges + set respawn anchor) and KeyQ 0.65s channeled heal scaled by Difficulty.
+- [ ] M038: Zero-Grind 0-HP Knockout & Respawn Controller — Clean 0.7s fade respawn at active Sanctuary Pad with 100% HP/stamina/charges and ZERO lost items, quests, or fragments.
+- [ ] M039: Diegetic Pixel Keycap Prompts & Portal Transition Fade — In-world painted keycap plaques and smooth 250ms #14182B region/sub-zone transition curtains with 600ms spawn i-frames.
+- [ ] M040: CHECKPOINT LOCK 2 (M040) — Phase 1 Engine, Movement, Biome Physics, Hazards, Difficulty & LowRender Bug-Sweep Lock.
+
+## Phase 2 — Hat Possession, 6 Archetypes, Tactical Combat, Ancient Arts & Bosses (M041–M080)
+- [ ] M041: Hat Boomerang State Machine — src/engine/mechanics/HatPossession.ts (Ready -> InFlight -> TargetEval -> Returning -> Ready; throw 320, range 165, return 380, 1.4s timeout) wired to window.__DW_QA__.hat.
+- [ ] M042: Hat Aim Reticle, Spin Trail & Wall Deflection — Mouse/right-stick reticle, spinning wide-brimmed hat afterimage trail, and clean solid-wall bounce return.
+- [ ] M043: Remote Puzzle Switch, Bell & Emblem-Coded Security Door Locks — Hat activates distant levers, switches, and ancient bells with golden chime ripple while strictly respecting isAncientProtected locks; add emblem-coded Regime Security Doors & Biometric Terminals requiring Hat Possession of the matching enemy archetype to unlock.
+- [ ] M044: Safe Enemy Possession Framework Core — 10.0s possession ring gauge, safe hero merge (0 direct damage inside), early E/Right-Click eject (400ms i-frames + full stamina), 1.5s anti-chain-stun immunity, and smooth camera hand-off.
+- [ ] M045: Possessable Archetype 1 — Crusher Orb — 60 HP, 120 px/s heavy ground roll, Seismic Slam (35 dmg, smashes cracked stone walls & stuns nearby bots).
+- [ ] M046: Possessable Archetype 2 — Scout Drone — 35 HP, 185 px/s zero-stamina 360 flight, 2.5s Phase Cloak passing safely through electric fields and laser traps.
+- [ ] M047: Possessable Archetype 3 — Resonance Bot — 45 HP, 115 px/s smooth hover, Harmonic Pulse soundwave revealing hidden walls and ringing tuning pillars.
+- [ ] M048: Possessable Archetype 4 — Shield Sphere — 75 HP, 90 px/s hover, 110-deg frontal deflector + Reflector Dome bouncing energy bolts back at 1.5x damage.
+- [ ] M049: Possessable Archetype 5 — Magnet Bot — 50 HP, 130 px/s agile hover, Polarity Tether pulling metal counterweights/crates and flinging scrap projectiles (25 dmg).
+- [ ] M050: Possessable Archetype 6 — Thermal Core — 55 HP, 110 px/s heat-immune float, Solar Vent melting frozen/wax locks and powering thermal updrafts + window.__DW_QA__.verifyCombatAndPossession() verifying all 6 archetypes, distinct abilities, safe eject, and hatPossessionUnlocksDoors.
+- [ ] M051: Hero Combat Core & 2-Hit Directional Wind-Arc Melee — src/engine/mechanics/CombatSystem.ts with base 100->180 HP curve, 2-hit melee sweep (14/18 -> 38/48 dmg, 260ms cd, 450ms combo), 750ms i-frames, and Hotbar Slot 1 / KeyJ binding.
+- [ ] M052: Aerial Pogo Sweep & Stamina Refund — Downward airborne attack (S+Attack) bouncing hero upward (vy=-190) and restoring +12 stamina on enemy/hazard hit.
+- [ ] M053: Hat-Deflect Parry System — 160ms Balanced parry window (scaled by Difficulty) triggering 55ms hit-stop, golden shock-ring, 1.5x bolt reflection, 0.9s melee stagger, and +25 stamina refund.
+- [ ] M054: Combat Juice, Knockback Decay & Hit-Flash Feedback — Directional sparks, white hit-flash frames, damage number pool (capped at 24), and knockback friction curves.
+- [ ] M055: Enemy Loot Drops & Magnet Pickups — Defeated bots drop 1–3 Scrap Metal (80%) and Power Cells (25%) magnetizing cleanly within 40px.
+- [ ] M056: Tactical Enemy AI Core State Machine — src/engine/entities/TacticalEnemyAI.ts implementing Patrol -> Alert -> Reposition/Flank -> 400ms Amber/Red Optical Telegraph -> Attack -> Recovery -> Stun.
+- [ ] M057: Enemy Line-of-Sight DDA Raycast & Patrol Leash — Tile-grid DDA vision checks (220px / 280px at Stage 3+) and clean 360px / 4.0s disengage leash.
+- [ ] M058: Role-Based Tactical Spacing & 8-Ray Whisker Navigation — Melee landing-prediction vs. ranged 95–155px orbit maintaining smooth terrain corner avoidance.
+- [ ] M059: Anti-Stacking Repulsion & Attack-Token CombatCoordinator — 28px ally separation plus regional CombatCoordinator enforcing max 2 simultaneous Attack Tokens (3 on Veteran/Timeless).
+- [ ] M060: Stage-Scaled Velocity Lead-Aiming & Counterplay — Lead-aim factor scaling across AI Stages 0–4 capped by Difficulty, plus Stage 2+ Scout Drone evasive sidestep and Shield Sphere arc rotation.
+- [ ] M061: Security Turrets & Pooled Projectile System — Pre-allocated 64-projectile pool, telegraphed bolt turrets, Shield Sphere/Parry reflection routing, and faction crossfire.
+- [ ] M062: Stage 0 Neutral Service Drones & Non-Spam Clearing — Civic hub drones stay strictly non-hostile at AI Stage 0; cleared world enemies stay defeated until Sanctuary rest or region reload.
+- [ ] M063: Ancient Arts Framework & Art #1 (Stamina Expansion) — src/engine/mechanics/AncientArts.ts implementing x1.28/Act player DPS scaling and passive +20 max stamina (100->120, stacking with 5 AI-Guarded Stamina Core Vaults up to 220) + ground regen +55->+70/s.
+- [ ] M064: Ancient Art #2 (Resonance Pulse — KeyR) — 4.0s cd, 12 stamina, 110px acoustic ring interrupting telegraphs, ringing pillars, and revealing cracked walls/Echo Zones.
+- [ ] M065: Ancient Art #3 (Air-Dash — KeyC) — 1.8s cd, 15 stamina, 220ms 300 px/s burst with 180ms i-frames and teal afterimages (usable during StaminaFall at >=15 stamina).
+- [ ] M066: Ancient Art #4 (Shield Aura — KeyV) — 8.0s cd, 20 stamina, 1.4s golden-teal ward absorbing 1 full hit (<=40 dmg) and auto-reflecting bolts at 1.5x.
+- [ ] M067: Ancient Arts HUD Cooldown Icons & Unlock Hooks — Compact corner Art cooldown badges with colorblind-safe radial sweeps and unlock fanfare banners.
+- [ ] M068: AI Escalation Manager (Stages 0–4) — src/engine/entities/AiEscalationManager.ts tracking global aiAwarenessStage (0 at Story start -> 4 Final Mobilization) with x1.12 HP scaling outpaced by Ancient Arts.
+- [ ] M069: Difficulty-Synced Combat & Escalation Integration — Connect DifficultyManager multipliers cleanly to enemy HP, damage taken, lead-aim caps, attack tokens, and boss telegraph timers.
+- [ ] M070: Multi-Phase Boss Engine Core — src/engine/entities/BossEngine.ts reusable articulated 56x56–80x80 boss controller with arena locks, camera zoom-out to 1.0x, and glowing weak cores.
+- [ ] M071: Mandatory 3-Beat Boss Cadence Controller — Enforce Telegraph (500–650ms) -> Active Attack -> Guaranteed Punish Window (1.3–1.8s) with zero overlapping arena-wide attacks.
+- [ ] M072: Boss Attack Primitives Pack 1 (Lasers & Shockwaves) — 600ms telegraphed sweeping lasers and thruster-dodgeable ground shockwaves.
+- [ ] M073: Boss Attack Primitives Pack 2 (Gravity-Flip, Rhythm Beams & Minions) — 3s gravity-flip pulses, RhythmClock laser fans, and phase-transition possessable turrets/seeker orbs.
+- [ ] M074: Segmented Boss HUD Bar & Phase-Crack Visuals — Top-screen segmented HP bar, phase markers, armor-crack overlays, and 1.2s phase-transition invulnerability pushback.
+- [ ] M075: Phase 2 Prototype 3-Phase Boss (Construct Trial) — Complete 3-phase test boss validating arena locks, turret possession counterplay, punish windows, and clean arena unlock.
+- [ ] M076: Boss Defeat & Post-Arena Recovery Flow — Safe camera return to 1.4x zoom, Sanctuary checkpoint sync, and clean Phase 1 reset on 0-HP knockout.
+- [ ] M077: Combat & Possession Showcase Sandbox Room — Dedicated test room exposing all 6 enemy archetypes, turrets, parry dummies, and prototype boss.
+- [ ] M078: Combat Telemetry & Anti-Soft-Lock Hat Audit — Verify hat never jams on wall clips, scene transitions, or mid-possession vessel burst.
+- [ ] M079: Combat Performance & Pool Cap Verification — Stress-test 64 projectiles + 240/60 particles in High and LowRender modes at locked 60 FPS.
+- [ ] M080: CHECKPOINT LOCK 3 (M080) — Phase 2 Hat Possession, 6 Archetypes, Tactical Combat, Ancient Arts & Boss Bug-Sweep Lock.
+
+## Phase 3 — 48-Sub-Zone Seeded Worlds, Sandbox, Water Sim & 52 Recipes (M081–M120)
+- [ ] M081: Deterministic Seeded PRNG & 2D Simplex Noise — src/engine/world/SeededWorldGen.ts (Mulberry32 + 2D Simplex) supporting custom seeds and baseline QA seed #295150 wired to window.__DW_QA__.verifyWorldSeed().
+- [ ] M082: Tile Registry & Block Metadata Contract — src/engine/sandbox/TileRegistry.ts defining hardness, toolTier (1–3), dropItem, isAncientProtected, isPuzzleZone, isLiquid, and isConductive.
+- [ ] M083: Chunked 16x16 Tile Engine — src/engine/sandbox/ChunkManager.ts storing 16x16 tile chunks (16px tiles) with foreground/background layers, dirty-chunk flags, and offscreen chunk canvas caching.
+- [ ] M084: Chunk Frustum Culling, Memory Pruning & Live Tile Collision — Cull offscreen chunks, prune unmodified chunks >2 regions away, and connect PlayerController AABB/slope collision to live ChunkManager.
+- [ ] M085: 48-Sub-Zone Macro-Region Graph Part 1 (Regions 0–4) — src/engine/world/SubZoneGraph.ts defining all 29 sub-zones (0A–0E, 1A–1F, 2A–2F, 3A–3F, 4A–4F) with verified bi-directional portals.
+- [ ] M086: 48-Sub-Zone Macro-Region Graph Part 2 (Regions 5–8) — Expand SubZoneGraph.ts to all 48 interconnected sub-zones (5A–5F, 6A–6F, 7A–7F, 8A–8F) guaranteeing 100% reachability on seed #295150 and random seeds.
+- [ ] M087: Biome Terrain Profiles Part 1 (Regions 0–1) — Procedural layered civic masonry, cisterns, forest canopies, root bridges, and stepped aqueduct valleys for Low Crown & Rootwater Basin.
+- [ ] M088: Biome Terrain Profiles Part 2 (Regions 2–3) — Procedural floating wind islands, counterweight shafts, dry reading halls, and flooded archive stacks for Spindle Heights & Drowned Archive.
+- [ ] M089: Biome Terrain Profiles Part 3 (Regions 4–5) — Procedural sun-baked terraces, deep shade corridors, subterranean crystal caverns, and resonant arches for Emberglass Reach & Hollow Meridian.
+- [ ] M090: Biome Terrain Profiles Part 4 (Regions 6–8) — Procedural terraced foundry gardens, high-sky bell spires, Past civic sanctums, and Future crimson strongholds for Verdant Circuit through Hall of Accord.
+- [ ] M091: Procedural Ore & Resource Vein Generator — Exact Doc 06 ore density curves (Stone/Timber 12%, Scrap Metal 8%, Emberglass 5%, Resonance Crystal 4%).
+- [ ] M092: Handcrafted Sanctuary, Hub & Rare AI-Guarded Stamina Vault Prefab Templates — Reusable structural prefabs for Knowledge Holder hubs, Sanctuary Pads, Fragment Sanctuary entrances, Echo alcoves, sub-zone portals, and 5 Rare AI-Guarded Stamina Core Vaults (fortified regime structures with emblem-coded possession gates, tactical bot guards, and permanent +20 maxStamina Thruster Core pedestals).
+- [ ] M093: Prefab Stamper, Mandatory Safe-Zone Guarantee & Stamina Vault Registry — src/engine/world/PrefabStamper.ts carving >=20x14 clear air above 22x3 solid isAncientProtected floor pads before RNG blending (0 buried NPCs/clipped doors) and stamping all 5 Rare AI-Guarded Stamina Core Vaults (exposed in verifyWorldSeed()).
+- [ ] M094: Energy-Pick Mining Core & 4-Stage Crack Overlay — src/engine/sandbox/BlockMining.ts with 5-tile (80px) reach, break time = hardness / toolPower, mining beam, crack stages, and collectible drops.
+- [ ] M095: 3 Mining Pick Tiers Progression — Starter Energy-Pick (1.0), Tempered Pick (1.8 for Emberglass/Regime Alloy), and Harmonic Pick (2.6 for Resonance Crystal) with clear tier tooltips.
+- [ ] M096: Strict Ancient Protection Enforcement — Block mining and explosions on isAncientProtected: true sanctuary/pad tiles with hexagonal rune flash and resonant spark.
+- [ ] M097: Snap-to-Grid Block Placement Engine — src/engine/sandbox/BlockPlacement.ts placing blocks, ladders, bridges, torches, and wind-vanes with range and overlap preview.
+- [ ] M098: Strict Anti-Build-Cheese Enforcement — Block player block placement inside active boss arenas, marked isPuzzleZone: true rooms, or overlapping entities (red preview + muted thud).
+- [ ] M099: 10Hz 2D Water & Liquid Flow Simulation Core — src/engine/sandbox/WaterSim.ts updating active chunks at 10Hz (levels 0..8), downward flow, and horizontal level equalization.
+- [ ] M100: Interactive Sluice Gates & Submerged Basin Triggers — Toggleable sluice gates updating solid/water flow cleanly to visibly flood/drain Rootwater & Drowned Archive basins.
+- [ ] M101: 36-Slot Inventory Data Store — src/state/InventoryStore.ts managing 9 Quick Hotbar slots + 27 Backpack slots with canonical stack limits (99 blocks/ores, 20 consumables/gadgets, 1 tool/relic).
+- [ ] M102: Hotbar Slot Locks & Item Pickup Routing — Permanently lock Slot 1 (Combat Strike) & Slot 2 (Energy-Pick), mouse-wheel/Digit1–9 switching, and auto-stacking pickups.
+- [ ] M103: Crafting Recipes Data Part 1 (Tools & Consumables — 14 Recipes) — src/data/recipes.json: 6 Tools/Upgrades + 8 Consumables matching Doc 06 Section 9.2 exact taxonomy.
+- [ ] M104: Crafting Recipes Data Part 2 (Traversal & Restoration Kits — 20 Recipes) — Expand src/data/recipes.json with all 10 Traversal/Exploration Gadgets + 10 Community Restoration Kits.
+- [ ] M105: Crafting Recipes Data Part 3 (Structural & Biome Blocks — 18 Recipes, 52 Total) — Complete src/data/recipes.json with all 18 Structural/Biome Building Blocks (52 total zero-filler recipes).
+- [ ] M106: Crafting System & Atomic Workbench Validator — src/engine/sandbox/CraftingSystem.ts validating ingredients, tool tiers, and atomic inventory updates.
+- [ ] M107: Consumable Buffs & Quick-Use Handler — Wire instant hotbar herbal teas/salves/balms (1.5s potion cooldown, heat immunity, stamina regen, temporary barrier).
+- [ ] M108: Traversal Gadgets Runtime Wiring — Wire Rope Ladders, Timber Bridges, Portable Stamina Beacons (+40/s aura), Wall Torches, Signal Flares, and Buoyant Float Pads in-world.
+- [ ] M109: Pixel Hotbar HUD Component — src/ui/hud/Hotbar.tsx progressive reveal compact 9-slot bar with active highlight, stack counts, and Slot 1/2 icons.
+- [ ] M110: Inventory & Crafting Workbench Modal UI — src/ui/menus/InventoryModal.tsx pixel-styled 36-slot grid + categorized 52-recipe crafting panel (KeyI).
+- [ ] M111: Sub-Zone Portal Transitions & Persistent Chunk Diffs — Seamless portal travel across all 48 sub-zones preserving mined/built chunk diffs in session memory.
+- [ ] M112: World Atlas Fast-Travel Network Core — Register unlocked Sanctuary Pads in unlockedSanctuaries and enable safe fast-travel between discovered regions/sub-zones (disabled during bosses).
+- [ ] M113: Echo Zone Phase-Shift Engine Core — Hidden 64x64 violet-gold harmonic distortions activated via KeyF or Resonance Pulse (KeyR), revealing phased ancient platforms for 12.0s.
+- [ ] M114: Cracked Stone & Wax-Lock Secret Alcoves — Wire Crusher Orb destructible cracked walls and Thermal Core meltable wax seals guarding optional blueprints and shards.
+- [ ] M115: World Seed Selector & Validation Utility — Seed hashing/normalization supporting numeric/text seeds alongside locked baseline #295150.
+- [ ] M116: Sandbox LowRender Chunk Caching Pass — Pre-bake static foreground/background chunks onto offscreen canvases and invalidate only dirty tiles for 60 FPS on legacy GPUs.
+- [ ] M117: 48-Sub-Zone Connectivity & Safe-Zone Automated Proof — Verify all 48 sub-zones are mutually reachable and 0 safe zones are buried across #295150 + 5 random seeds.
+- [ ] M118: Sandbox Anti-Cheese & Water Stress Audit — Verify protected tiles cannot be mined, puzzle zones reject block placement, and water flow settles stably.
+- [ ] M119: Inventory/Crafting Serialization Prep — Ensure all 52 recipe outputs and modified chunk diffs serialize cleanly to compact JSON.
+- [ ] M120: CHECKPOINT LOCK 4 (M120) — Phase 3 48-Sub-Zone Worldgen, Safe-Zones, Sandbox, Water Sim & 52 Recipes Bug-Sweep Lock.
+
+## Phase 4 — Living World, 8 Schemas, Persistence, 32x32 Art & Web Audio (M121–M160)
+- [ ] M121: 12-Minute World Clock & Ambient Tint Cycle — src/engine/world/WorldClock.ts cycling Dawn, Day, Dusk, and Night warmth with night tint strictly capped <= 0.42 opacity.
+- [ ] M122: NPC Entity & Safe-Zone Daily Schedule Manager — src/engine/entities/NpcManager.ts walking Knowledge Holders calmly between 2–3 waypoints strictly inside Prefab Safe-Zones with KeyF prompts.
+- [ ] M123: Branching State-Reactive Dialogue Engine — src/state/DialogueEngine.ts evaluating story flags, stateKeys, choices, ending deltas, and clean input lock/unlock.
+- [ ] M124: Typewriter Dialogue Box, 48x48 Portraits & Conversation Log — src/ui/narrative/DialogueBox.tsx (first press completes line, second advances, 20-line Log toggle) + starter Mira Venn (id: 'mira_venn') 4-state tree + window.__DW_QA__.verifyDialoguesAndLore().
+- [ ] M125: Knowledge-Holder Quest & DAG Feasibility Engine — src/state/QuestManager.ts (Available -> Active -> Completed), circular-dependency DAG validator, zero-grind <=14 validator, starter Low Crown quest, and window.__DW_QA__.verifyQuestsFeasibility().
+- [ ] M126: Quest Journal & HUD Objective Tracker UI — src/ui/hud/ObjectiveTracker.tsx and src/ui/menus/QuestJournal.tsx searchable main/side/restoration log (KeyB).
+- [ ] M127: Multi-Page Fictional Lost-Book Reader — src/ui/narrative/BookReader.tsx supporting 6–8 page in-world books (clearly marked isFictionalInWorld: true, zero fake real scripture) + starter Low Crown architectural primer.
+- [ ] M128: Memory Shard Viewer & Strict Origin Spoiler-Guard — src/ui/narrative/MemoryShardViewer.tsx enforcing spoilerGuardPassed: true with starter spoiler-free echo shard (zero magician-creation spoilers).
+- [ ] M129: Architectural Puzzle Framework Core — src/engine/mechanics/PuzzleEngine.ts with anti-bypass validation, permanent exit shortcuts, and window.__DW_QA__.verifyPuzzles().
+- [ ] M130: Architectural Puzzles Engine Set 1 (Grammars 1–3) — Water Stewardship (stepped cisterns), Air & Balance (wind vanes/counterweight), and Memory & Record (3-dial cross-reference).
+- [ ] M131: Architectural Puzzles Engine Set 2 (Grammars 4–5) — Heat & Shade (pivoting bronze mirrors + thermal vents) and Resonance & Structure (4 ascending-pitch crystal pillars).
+- [ ] M132: Architectural Puzzles Engine Set 3 (Grammars 6–7) — Ecological Integration (dual maintenance bots) and Assembly & Consent (5 beat-synced civic bells, 100% playable muted).
+- [ ] M133: Persistent World-State Restoration Engine — src/state/RestorationManager.ts applying permanent before/after tile swaps, NPC reactions, and wildlife triggers with starter Low Crown restoration fixture.
+- [ ] M134: Wildlife & Injured Animal Sling-Rescue Layer — src/engine/entities/WildlifeManager.ts spawning ambient birds, moths, frogs, and root-foxes plus KeyF 0-damage protective sling carry (0.85x air speed).
+- [ ] M135: All 8 Canonical Doc 04 Schemas & StoryState Registry — src/data/schemas.ts & src/state/StoryState.ts implementing QuestDefinition, QuestObjective, CharacterDefinition, RegionDefinition, LoreEntry, StoryFlag, FragmentRecord (7 genuine vs decoy vs 8th), and EndingProfile + window.__DW_QA__.verifySchemas().
+- [ ] M136: Pluggable Dual-Slot SaveManager Core (IndexedDB + StorageBackend) — src/state/SaveManager.ts storing versioned SaveDataV1 (worldSeed, subZoneId, chunk diffs, quests, fragments, difficulty, renderQuality) with primary + backup stores.
+- [ ] M137: Atomic Backup Corruption Recovery & Non-Respawn Proof — Dual-slot atomic writes, automatic recovery on corrupted primary save, collected-fragment non-respawn enforcement, and window.__DW_QA__.verifySaveLoadRoundTrip().
+- [ ] M138: Save Slot Selector, Auto-Save Badge & Private-Mode Warning UI — src/ui/menus/SaveSlotMenu.tsx supporting 3 slots, playtime display, and restricted storage detection.
+- [ ] M139: 3-Tier Optional Puzzle Hint Engine & Drawer — Level 1 (environmental cue), Level 2 (journal reminder), and Level 3 (direct architectural relationship hint) accessible via KeyH.
+- [ ] M140: Phase 4A Narrative & Persistence Baseline Wiring — Wire starter Mira Venn, starter quest, starter book, starter shard, restoration fixture, and backup save test cleanly.
+- [ ] M141: Locked 9-Biome Hex Palette Engine — src/engine/render/PaletteEngine.ts implementing all 9 Doc 06 biome hex ramps (strictly zero pure #000000), 2x2 Bayer dithering, and window.__DW_QA__.verifyArtAndColors().
+- [ ] M142: Procedural 32x32 14-State Hero Sprite Atlas — src/engine/render/HeroSprites.ts pre-baking all 14 canonical Doc 05 movement state cycles + HatThrow overlay with 3-tone shading & 1px #1A1E33 outline.
+- [ ] M143: Procedural 28x28–36x36 Enemy & 56x56–80x80 Boss Sprite Atlas — src/engine/render/EnemySprites.ts pre-baking all 6 round archetypes (with 400ms amber/red telegraph eyes) and articulated boss parts.
+- [ ] M144: Procedural 28x32 NPC, 48x48 Portrait & Wildlife Atlas — src/engine/render/NpcSprites.ts pre-baking all Knowledge Holders with unique silhouette props, 4-mood 48x48 portraits, and 10x10–16x16 wildlife.
+- [ ] M145: 12-Layer Canvas Draw Z-Order Compositor — Enforce exact Doc 06 Section 14.1 12-layer back-to-front draw pipeline with crisp integer pixel typography (#1A1E33 drop shadow).
+- [ ] M146: 4-Bit Auto-Tiling Engine Core (16 Neighbor Bitmasks) — src/engine/render/AutoTileEngine.ts generating masks 0..15 (N=1,E=2,S=4,W=8) with overhangs, bevels, chamfers, and bolted regime metal overlays.
+- [ ] M147: Auto-Tiling Biome Tilesets Part 1 (Regions 0–4) — Pre-baked 16-mask tilesets for Low Crown, Rootwater Basin, Spindle Heights, Drowned Archive, and Emberglass Reach.
+- [ ] M148: Auto-Tiling Biome Tilesets Part 2 (Regions 5–8) — Pre-baked 16-mask tilesets for Hollow Meridian, Verdant Circuit, Aerie of Bells, and Hall of Accord (Past & Future).
+- [ ] M149: 5-Layer Parallax Vistas Part 1 (Regions 0–4) — Distinct aerial-perspective horizon silhouettes and architecture for Low Crown through Emberglass Reach (with LowRender 3-layer fallback).
+- [ ] M150: 5-Layer Parallax Vistas Part 2 (Regions 5–8) — Distinct crystal caverns, industrial gardens, sky bell spires, and Past/Future Hall of Accord vistas (with LowRender 3-layer fallback).
+- [ ] M151: Dynamic 2D Lighting, Bloom Compositor & LowRender Bypass — src/engine/render/LightingRenderer.ts half-res 320x180 ambient tint + destination-out light cones + 35% additive bloom (cleanly bypassed in LowRender).
+- [ ] M152: Weather & Ambient Particle Engine + World Atlas Minimap — src/engine/render/WeatherParticles.ts (spores, rain, wind, shimmer, bubbles, bell ripples) and src/ui/hud/WorldAtlasMinimap.tsx (fog-of-war, 48 sub-zones, golden NPC pins, Fast Travel).
+- [ ] M153: Web Audio Master Bus & 4-Channel Synth Core — src/engine/audio/WebAudioSynth.ts routing 4 voices through LowPass 2800Hz -> StereoPanner -> MasterGain 0.65 -> DynamicsCompressorNode (-18dB, 4:1) with clean first-gesture unlock.
+- [ ] M154: 9-Biome Musical Scales, BPMs & Crossfader — src/engine/audio/BiomeMusicData.ts implementing all 9 Doc 06 scales/roots/BPMs (92,86,104,76,98,82,100,110,124/80) + 1.2s crossfade + window.__DW_QA__.verifyAudioAndRhythm().
+- [ ] M155: Beat-Synced RhythmClock Engine (Muted-Safe) — src/engine/audio/RhythmClock.ts tracking AudioContext.currentTime with performance.now() fallback when muted, emitting onBeat, onHalfBeat, and beatProgress.
+- [ ] M156: Visual Rhythm-Assist Rings & Synced World Hooks — Contracting pip/ring visual beat cues on music-timed poles, gates, and bells making all audio puzzles 100% playable muted.
+- [ ] M157: Procedural SFX Pack 1 (Progressive Pulse-Thrust, Hat & UI) — src/engine/audio/SfxSynth.ts synthesizing progressive pitch-escalating KeyT mid-air thruster pulses, low-stamina sputter, crisp footsteps, hat bandpass whoosh, and crisp UI clicks.
+- [ ] M158: Procedural SFX Pack 2 (Possession, Parry, Mining & Fanfare) — Synthesizing major-7th possession chime, FM parry clang, mining crack/thud, combat impacts, and 4-note Lydian fragment/Thruster Core fanfare.
+- [ ] M159: Pixel UI Frame, Colorblind Redundancy & Icon Atlas — Unified Celeste x Stardew pixel borders, 52 recipe/item icons, and shape-paired alerts (crosshair telegraphs, hexagonal protected runes).
+- [ ] M160: CHECKPOINT LOCK 5 (M160) — Phase 4 Living World, All 8 Schemas, Backup Saves, 32x32 Art, LowRender & Web Audio Bug-Sweep Lock.
+
+## Phase 5 — Prologue: The City That Counts — The Low Crown (5 Sub-Zones, M161–M210)
+- [ ] M161: Low Crown Sub-Zone 0A (Outer Causeway & Watchgates) — Geometry, bolted regime checkpoint gates overlapping carved ancient lintels, and arrival Sanctuary Pad.
+- [ ] M162: Low Crown Sub-Zone 0A Diegetic Onboarding Steps 1–3 — Painted pixel keycap landmarks teaching lift-off (W), Air-Brake stabilize (Shift), and safe StaminaFall + Ground Jump (Space).
+- [ ] M163: Low Crown Sub-Zone 0A Non-Hostile Stage 0 Service Drones — Patrolling civic inspection drones strictly neutral at aiAwarenessStage === 0 with ambient street banter.
+- [ ] M164: Low Crown Sub-Zone 0A Secret Underpass & First Ancient Symbol — Hidden weathered carving beneath riveted checkpoint steel triggering the opening mystery flag.
+- [ ] M165: Low Crown Sub-Zone 0B (Civic Market & Registry Terrace) — Multi-tier terraced plazas, market stalls, citizen routines, and central Registry Sanctuary Pad.
+- [ ] M166: Low Crown Sub-Zone 0B Diegetic Onboarding Steps 4–6 — Civic bell Hat-Throw plaque (Right-Click/E), Mira Venn interaction plaque (F), and loose rubble Energy-Pick plaque (Slot 2).
+- [ ] M167: Prologue Cast Data — Mira Venn CharacterDefinition & Safe-Zone Routine — Archivist waypoints between Registry Desk (day) and Lantern Terrace (dusk).
+- [ ] M168: Prologue Cast Data — Mira Venn Dialogue Trees Part 1 (States 1–4) — Substantive 12–20 line conversations (initial, lore_inquiry, task_active, clue_shared) with branching civic questions.
+- [ ] M169: Prologue Cast Data — Mira Venn Dialogue Trees Part 2 (States 5–8) — Later reactive trees (sanctuary_ready, region_restored, post_betrayal, finale_alliance) wired to StoryFlags.
+- [ ] M170: Prologue Cast Data — Rivan CharacterDefinition & Companion Introductions — Companion waypoints, hooded cloak sprite, and early warm rapport establishing genuine trust.
+- [ ] M171: Prologue Cast Data — Rivan Dialogue Trees Part 1 (States 1–4) — Substantive 12–20 line companion conversations introducing civic pressure and subtly foreshadowing detained loved ones.
+- [ ] M172: Prologue Cast Data — Rivan Dialogue Trees Part 2 (States 5–8) — Mid/late-act reactive dialogue hooks preparing Act V's coerced betrayal without spoiling it early.
+- [ ] M173: Low Crown Sub-Zone 0B Civic Residents & Regime Seam Clues — 3 secondary civic NPCs (ledger clerk, mason apprentice, courier) illustrating how everyday humans are not villains.
+- [ ] M174: Low Crown Sub-Zone 0B Diegetic Control Signposts & Rooftop Drift Practice Course — Diegetic stone signposts teaching Space (Jump), KeyT+Cursor/Finger (Slightly-Slippery Pulse-Thrust Drift), Shift (Air-Brake), and Right-Click/E (Hat & Enemy Door Unlocking) on an optional rooftop ring circuit.
+- [ ] M175: Low Crown Sub-Zone 0C (Sealed Archive Undercroft) — Sub-basement library corridors blocked by bolted regime plates and old stone counterweight doors.
+- [ ] M176: Low Crown Sub-Zone 0C Hat-Switch Doorway Sequence — Remote lever and civic bell puzzle teaching Hat Boomerang interaction without bypassing protected masonry.
+- [ ] M177: Low Crown Sub-Zone 0C Side Quest Names We Lost — Part 1 (Ledger Section 1) — Recovering Civic Ledger I from the sealed registry alcove + Mira Venn progress reaction.
+- [ ] M178: Low Crown Sub-Zone 0C Side Quest Names We Lost — Part 2 (Ledger Section 2) — Traversing flooded undercroft shelves to recover Civic Ledger II.
+- [ ] M179: Low Crown Sub-Zone 0C Side Quest Names We Lost — Part 3 (Ledger Section 3 & Reading Room) — Recovering Ledger III, reopening the Sealed Reading Room, and permanent archive restoration.
+- [ ] M180: Low Crown Side Quest Names We Lost — Public vs. Sheltered Release Choice — Meaningful moral choice updating communityTrust, knowledgeRecovery, and officialControl variables.
+- [ ] M181: Low Crown Sub-Zone 0D (Old Foundation Cisterns) — Ancient foundation pillars beneath the modern city showcasing untouched pre-regime stonework.
+- [ ] M182: Low Crown Sub-Zone 0D First Practice Trial Room — Safe enclosed trial introducing 1 Crusher Orb and 1 Scout Drone for early melee, parry, and possession mastery.
+- [ ] M183: Low Crown Sub-Zone 0D Cracked-Wall Cavern & Starter Blueprints — Crusher Orb possession secret unlocking early Rope Ladder & Timber Bridge blueprints.
+- [ ] M184: Low Crown Sub-Zone 0D Architectural Primer Note (In-World Fictional Text) — Multi-page fictional field guide introducing the concept of ancient civic grammars (zero fake scripture).
+- [ ] M185: Low Crown Sub-Zone 0D Underground Cistern Water-Flow Preview — Interactive sluice valve demonstrating 2D water equalization ahead of Rootwater Basin.
+- [ ] M186: Low Crown Sub-Zone 0E (Border Crossing & First Echo Alcove) — Eastern elevated viaduct overlooking Rootwater Basin with regime watch-arches.
+- [ ] M187: Low Crown Sub-Zone 0E First Echo Zone Alcove — Hidden 64x64 Echo Zone phase-shifting an ancient balcony to reveal a spoiler-free civic history mural.
+- [ ] M188: Memory Shard Set 1 (Hands That Built) — Shards 1–2 — First 2 spoiler-guarded 5–8 line Memory Shards hidden in Low Crown foundations (spoilerGuardPassed: true).
+- [ ] M189: Low Crown Sub-Zone 0E Rivan Departure Dialogue & Rootwater Trailhead — Rivan shares rumours of Daya Rell in Rootwater Basin and unlocks the Region 0 -> Region 1 border portal.
+- [ ] M190: Low Crown Sub-Zone 0E Optional Traversal Gauntlet Spur — Hidden wind-updraft climb rewarding early herbal consumables and Scrap Metal cache.
+- [ ] M191: Low Crown Regional Restoration Visuals — Permanent tile swaps brightening the Sealed Reading Room, lighting civic lanterns, and removing regime barricades upon Names We Lost completion.
+- [ ] M192: Low Crown Ambient Wildlife & Citizen Livability — Restored terraces spawn rooftop birds, lantern moths at dusk, and grateful citizen chatter.
+- [ ] M193: Low Crown Sub-Zone Portal Wiring (0A <-> 0B <-> 0C <-> 0D <-> 0E) — Verify bi-directional transitions, spawn anchors, and Prefab Safe-Zones across all 5 Low Crown sub-zones.
+- [ ] M194: Low Crown Sandbox Ore Veins & Starter Crafting Flow — Place balanced Stone/Timber/Scrap veins in 0D–0E allowing crafting of starter consumables and torches.
+- [ ] M195: Low Crown World Atlas Landmarks & Minimap Pins — Fog-of-war reveal tiles, golden Mira/Rivan pins, and Sanctuary Pad fast-travel registration.
+- [ ] M196: Low Crown 3-Tier Hints & Diegetic Signposts — Register optional KeyH hints for Sealed Reading Room and Undercroft bell puzzles.
+- [ ] M197: Low Crown Audio Ambience & Dorian 92 BPM Transitions — Smooth dynamic layering between quiet Undercroft chambers and bustling Civic Market.
+- [ ] M198: Prologue Story Flags & Main Quest Chain (The City That Counts) — Complete DAG-verified Prologue main quest transitioning seamlessly into Act I.
+- [ ] M199: Prologue Difficulty & LowRender Feel Audit — Verify Explorer/Balanced/Veteran/Timeless combat dummies and locked 60 FPS LowRender across all 5 Low Crown sub-zones.
+- [ ] M200: Prologue Dialogue & Lore Anti-Compression Check — Audit Mira Venn & Rivan line counts, choices, and zero placeholder text across src/data/.
+- [ ] M201: Prologue Save/Load Mid-Quest Persistence Test — Verify quitting and reloading mid-Names We Lost preserves ledgers, chunk diffs, and unlocked Sanctuary Pads.
+- [ ] M202: Prologue Controller, Touch & Accessibility Dry Run — Verify Gamepad/Touch prompts and Visual Rhythm-Assist display cleanly in Low Crown.
+- [ ] M203: Prologue First-10-Minutes Pacing Polish — Refine spawn spacing, keycap plaque readability at 1.4x zoom, and smooth camera deadzone framing.
+- [ ] M204: Prologue Civic Drone Dialogue & Atmospheric Details — Add overhead courier kites, distant aqueduct silhouettes, and subtle regime announcement boards.
+- [ ] M205: Prologue Hidden Mason Mark Clue — Plant subtle architectural tool-mark seam foreshadowing Act IV–V's The Grammar of Stone.
+- [ ] M206: Prologue Sanctuary Pad & Healing Tutorial Integration — Ensure players encounter and activate at least 2 Sanctuary Pads before exiting 0E.
+- [ ] M207: Prologue Region 0 -> Region 1 Gate Cutover — Smooth 250ms indigo portal transition from Low Crown 0E into Rootwater Basin 1A.
+- [ ] M208: Prologue Static & Runtime Hygiene Sweep — Zero console errors, zero orphan entities, zero NaN physics states across 0A–0E.
+- [ ] M209: Prologue Playable Vertical Slice Integration Test — End-to-end scripted walk/jump/KeyT-drift/hat-possession/quest playthrough across the entire Prologue.
+- [ ] M210: CHECKPOINT LOCK 6 (M210) — Phase 5 Prologue Vertical Slice Lock (5 Sub-Zones Complete & Audited).
+
+## Phase 6 — Acts I–IV: Regions 1–4 Full Depth (24 Sub-Zones, M211–M490)
+- [ ] M211: Act I — Rootwater Basin Sub-Zone 1A (Mossgate Approach) Layout & Safe-Zone — Reclaimed forest gateway, mossy stone arches, and first stepped canal with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M212: Act I — Sub-Zone 1A Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Water Stewardship environmental hazards.
+- [ ] M213: Act I — Sub-Zone 1A Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M214: Act I — Sub-Zone 1A Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M215: Act I — Rootwater Basin Sub-Zone 1B (Stepped Terraces & Daya's Cistern) Layout & Safe-Zone — Central terraced village, dry agricultural basins, and Daya Rell's waterworks hub with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M216: Act I — Sub-Zone 1B Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Water Stewardship environmental hazards.
+- [ ] M217: Act I — Sub-Zone 1B Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M218: Act I — Sub-Zone 1B Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M219: Act I — Rootwater Basin Sub-Zone 1C (Rootbridge Canopy) Layout & Safe-Zone — High living root bridges, vertical aerial vine shafts, and upper rain catchers with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M220: Act I — Sub-Zone 1C Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Water Stewardship environmental hazards.
+- [ ] M221: Act I — Sub-Zone 1C Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M222: Act I — Sub-Zone 1C Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M223: Act I — Rootwater Basin Sub-Zone 1D (Dry Aqueduct Spans) Layout & Safe-Zone — Broken ancient aqueduct arches with regime diversion sluices blocking downstream settlements with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M224: Act I — Sub-Zone 1D Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Water Stewardship environmental hazards.
+- [ ] M225: Act I — Sub-Zone 1D Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M226: Act I — Sub-Zone 1D Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M227: Act I — Rootwater Basin Sub-Zone 1E (Sunken Mineral Vaults) Layout & Safe-Zone — Half-submerged carved chambers displaying ancient mineral water-line calibration marks with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M228: Act I — Sub-Zone 1E Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Water Stewardship environmental hazards.
+- [ ] M229: Act I — Sub-Zone 1E Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M230: Act I — Sub-Zone 1E Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M231: Act I — Rootwater Basin Sub-Zone 1F (Water Stewardship Sanctuary) Layout & Safe-Zone — Three-chamber stepped-cistern sanctuary housing Fragment I with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M232: Act I — Sub-Zone 1F Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Water Stewardship environmental hazards.
+- [ ] M233: Act I — Sub-Zone 1F Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M234: Act I — Sub-Zone 1F Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M235: Act I — Daya Rell (daya_rell) CharacterDefinition & Routine — Safe-zone waypoints, unique silhouette prop, and 48x48 4-mood portrait wiring.
+- [ ] M236: Act I — Daya Rell Dialogue Trees Part 1 (States 1–4) — Substantive 12–24 line trees (initial, lore_inquiry, task_active, clue_shared) with branching questions.
+- [ ] M237: Act I — Daya Rell Dialogue Trees Part 2 (States 5–8) — Reactive trees (sanctuary_ready, region_restored, post_betrayal, finale_alliance) synced to StoryFlags.
+- [ ] M238: Act I — Rootwater Basin Local Settlers & Secondary Cast — 3 regional NPCs offering environmental observations, craft tips, and lived-in community context.
+- [ ] M239: Act I — Daya Rell Community Task Part 1 (Survey & Preparation) — Opening investigation objectives teaching Water Stewardship mechanics organically.
+- [ ] M240: Act I — Daya Rell Community Task Part 2 (Field Restoration) — Executing practical Water Stewardship infrastructure repair across sub-zones 1B–1D.
+- [ ] M241: Act I — Daya Rell Community Task Part 3 (Permanent World Swap) — Permanent before/after restoration tiles, communityTrust boost, and Sanctuary clue reward.
+- [ ] M242: Act I — Rivan & Regional Campfire Check-In — Optional companion dialogue reacting to Rootwater Basin's architecture and rising civic stakes.
+- [ ] M243: Act I — Lost Book #1 (Measures of the Living Cistern) Pages 1–3 — Clearly fictional in-world prose (~250 words, zero fake scripture) introducing Water Stewardship principles.
+- [ ] M244: Act I — Lost Book #1 (Measures of the Living Cistern) Pages 4–6+ — Remaining 3–5 pages (~350 words) embedding exact multi-chamber puzzle clues for Sanctuary 1F.
+- [ ] M245: Act I — Lost Book #1 Recovery Encounter — Guarded archive vault in 1E requiring traversal + possession to retrieve the missing text.
+- [ ] M246: Act I — Journal Cross-Reference & Clue Highlights — Automatically annotate recovered Water Stewardship diagrams inside QuestJournal and BookReader.
+- [ ] M247: Act I — Architectural Field Notes & Regime Seam Plaques — 3 examinable stone inscriptions contrasting ancient civic intent against bolted regime control.
+- [ ] M248: Act I — 3-Tier Optional Puzzle Hints (Rootwater Basin) — Populate Level 1 (environmental), Level 2 (journal), and Level 3 (direct relationship) hints for Sanctuary 1F.
+- [ ] M249: Act I — Sanctuary 1F Antechamber & Entrance Lock — Ancient-protected masonry gate requiring recovered Water Stewardship logic (no modern hack bypass).
+- [ ] M250: Act I — Sanctuary 1F Chamber 1 (Water Stewardship Fundamentals) — First puzzle chamber applying Daya Rell's hint with clean visual feedback.
+- [ ] M251: Act I — Sanctuary 1F Chamber 2 (Possession & Traversal Synthesis) — Mid-sanctuary chamber blending Hat Possession with Water Stewardship mechanisms.
+- [ ] M252: Act I — Sanctuary 1F Chamber 3 (Master Water Stewardship Trial) — Culminating multi-step architectural puzzle verifying all clues from Lost Book #1.
+- [ ] M253: Act I — Sanctuary 1F Ancient Trial Guardian Encounter — Multi-beat combat trial with 550ms telegraphs, possessable support bots, and clean punish windows.
+- [ ] M254: Act I — Fragment I (Fragment of Flow) Vault & Recovery Sequence — Chamber reveal, Lydian 4-note fanfare, +10 max HP permanent upgrade, and genuineFragments update.
+- [ ] M255: Act I — Rootwater Basin Underwater Mobility Mastery — Tune buoyant underwater pulse-thrust drift transitions and Rootwater Tonic crafting unlock.
+- [ ] M256: Act I — Sanctuary 1F Permanent Exit Shortcut — Open one-way non-puzzle shortcut back to 1B Sanctuary Pad.
+- [ ] M257: Act I — AI Awareness Canon Check (Act I) — Civic AI remains strictly Stage 0 (Unaware); zero pursuit patrols.
+- [ ] M258: Act I — Post-Fragment Knowledge Holder Debrief — Daya Rell interprets Fragment I's ancient purpose (strictly never anti-AI) and points toward next region.
+- [ ] M259: Act I — Side Chain Water Has a Memory: Part 1 — Inspect faded mineral tide-lines across Dry Aqueduct Spans (1D).
+- [ ] M260: Act I — Side Chain Water Has a Memory: Part 2 — Clear debris-jammed intake grilles using Crusher Orb Seismic Slam.
+- [ ] M261: Act I — Side Chain Water Has a Memory: Part 3 — Cross-reference carved flood-gate ratios in Sunken Mineral Vaults (1E).
+- [ ] M262: Act I — Side Chain Water Has a Memory: Part 4 — Open ancient bypass gate restoring real 10Hz 2D water flow through 1D->1B.
+- [ ] M263: Act I — Side Chain Water Has a Memory: Part 5 — Meet elders of both Upper Terrace and Downstream Hamlet debating water allocation.
+- [ ] M264: Act I — Side Chain Water Has a Memory: Part 6 — Moral Decision: Restore old single-channel flow vs. fairer balanced split across both settlements.
+- [ ] M265: Act I — Side Chain Water Has a Memory: Part 7 — Apply permanent aqueduct restoration tiles, animated waterfalls, and shortcut bridge.
+- [ ] M266: Act I — Side Chain Water Has a Memory: Part 8 — Update ecologicalRecovery (+35) and communityTrust (+15) with thriving settler reactions.
+- [ ] M267: Act I — Memory Shard Set 1 (Hands That Built) Shards 3–4 — Hidden in Rootbridge Canopy (1C) and Dry Aqueduct Spans (1D), spoilerGuardPassed: true.
+- [ ] M268: Act I — Memory Shard Set 1 (Hands That Built) Shards 5–6 — Completing Set 1 (6/6) in Sunken Mineral Vaults (1E), unlocking Set 1 Journal synthesis.
+- [ ] M269: Act I — Rootwater Echo Zone #1 (Canopy Shrine) — 64x64 phase-shift alcove in 1C revealing submerged blueprint for Buoyant Float Pad.
+- [ ] M270: Act I — Rootwater Echo Zone #2 (Aqueduct Pillar) — Hidden harmonic balcony in 1D revealing ancient aqueduct mason tribute.
+- [ ] M271: Act I — Rootwater Wildlife & Pond Ecology — Spawn leaping pond frogs, canopy birds, and root-foxes across restored 1B–1C basins.
+- [ ] M272: Act I — Rootwater Sandbox Economy — Timber, Mossy Terrace, and Aqueduct Mortar veins + community cistern repair kit integration.
+- [ ] M273: Act I — Rootwater Underwater Audio & Muffled Low-Pass Pass — Wire 86 BPM G Major Pentatonic harp/marimba track + 1100Hz underwater muffle.
+- [ ] M274: Act I — Rare AI-Guarded Stamina Vault #1 (Rootwater Cracked-Stone Vault) — Fortified 1E structure guarded by tactical bots & Crusher Orb cracked blast-door housing Thruster Core #1 (+20 permanent maxStamina) plus Mineral Broth caches.
+- [ ] M275: Act I — Rootwater -> Spindle Heights Vertical Sky-Lift Portal — Connect 1C upper canopy exit seamlessly into Spindle Heights 2A.
+- [ ] M276: Act I — Rootwater Restored Habitat Before/After Polish — Lush blooming moss tiles and glowing lotus lamps post-restoration.
+- [ ] M277: Act I — Rootwater Basin Combat, Difficulty & Scaling Balance Pass — Audit x1.28 Ancient Arts vs x1.12 AI HP across all 4 Difficulty Modes in Rootwater Basin.
+- [ ] M278: Act I — Rootwater Basin LowRender 60 FPS & Memory Pruning Audit — Verify all 6 sub-zones hold locked 60 FPS in LowRender with clean chunk pruning.
+- [ ] M279: Act I — Rootwater Basin End-to-End Quest DAG, Save/Load & Canon Audit — Verify zero broken refs, non-respawning Fragment I, and spoiler-free shards (Hands That Built Shards 3–6).
+- [ ] M280: CHECKPOINT LOCK 7 (M280) — Act I Rootwater Basin Complete (6 Sub-Zones, Fragment I, Book #1 & Side Chain Audited).
+- [ ] M281: Act II — Spindle Heights Sub-Zone 2A (Uplift Pylons) Layout & Safe-Zone — Ascending sky-pier towers with updraft wind tunnels and calm refuge alcoves with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M282: Act II — Sub-Zone 2A Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Air & Balance environmental hazards.
+- [ ] M283: Act II — Sub-Zone 2A Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M284: Act II — Sub-Zone 2A Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M285: Act II — Spindle Heights Sub-Zone 2B (Suspended Courier Quarters) Layout & Safe-Zone — Cable-hung sky hamlet, wind-chime walkways, and Tavi Orun's workshop hub with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M286: Act II — Sub-Zone 2B Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Air & Balance environmental hazards.
+- [ ] M287: Act II — Sub-Zone 2B Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M288: Act II — Sub-Zone 2B Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M289: Act II — Spindle Heights Sub-Zone 2C (Counterweight Gorge) Layout & Safe-Zone — Deep aerial chasm crossed by tension bridges and Magnet-Bot counterweight pulleys with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M290: Act II — Sub-Zone 2C Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Air & Balance environmental hazards.
+- [ ] M291: Act II — Sub-Zone 2C Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M292: Act II — Sub-Zone 2C Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M293: Act II — Spindle Heights Sub-Zone 2D (Wind-Tunnel Spires) Layout & Safe-Zone — Tall hollow masonry chimneys redirecting high-altitude gale streams with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M294: Act II — Sub-Zone 2D Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Air & Balance environmental hazards.
+- [ ] M295: Act II — Sub-Zone 2D Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M296: Act II — Sub-Zone 2D Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M297: Act II — Spindle Heights Sub-Zone 2E (Regime Signal Relays) Layout & Safe-Zone — Bolted metal monitoring dishes clamped onto ancient observatory buttresses with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M298: Act II — Sub-Zone 2E Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Air & Balance environmental hazards.
+- [ ] M299: Act II — Sub-Zone 2E Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M300: Act II — Sub-Zone 2E Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M301: Act II — Spindle Heights Sub-Zone 2F (Wind Observatory Sanctuary) Layout & Safe-Zone — Three-chamber Air & Balance counterweight sanctuary housing Fragment II with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M302: Act II — Sub-Zone 2F Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Air & Balance environmental hazards.
+- [ ] M303: Act II — Sub-Zone 2F Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M304: Act II — Sub-Zone 2F Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M305: Act II — Tavi Orun (tavi_orun) CharacterDefinition & Routine — Safe-zone waypoints, unique silhouette prop, and 48x48 4-mood portrait wiring.
+- [ ] M306: Act II — Tavi Orun Dialogue Trees Part 1 (States 1–4) — Substantive 12–24 line trees (initial, lore_inquiry, task_active, clue_shared) with branching questions.
+- [ ] M307: Act II — Tavi Orun Dialogue Trees Part 2 (States 5–8) — Reactive trees (sanctuary_ready, region_restored, post_betrayal, finale_alliance) synced to StoryFlags.
+- [ ] M308: Act II — Spindle Heights Local Settlers & Secondary Cast — 3 regional NPCs offering environmental observations, craft tips, and lived-in community context.
+- [ ] M309: Act II — Tavi Orun Community Task Part 1 (Survey & Preparation) — Opening investigation objectives teaching Air & Balance mechanics organically.
+- [ ] M310: Act II — Tavi Orun Community Task Part 2 (Field Restoration) — Executing practical Air & Balance infrastructure repair across sub-zones 2B–2D.
+- [ ] M311: Act II — Tavi Orun Community Task Part 3 (Permanent World Swap) — Permanent before/after restoration tiles, communityTrust boost, and Sanctuary clue reward.
+- [ ] M312: Act II — Rivan & Regional Campfire Check-In — Optional companion dialogue reacting to Spindle Heights's architecture and rising civic stakes.
+- [ ] M313: Act II — Lost Book #2 (Treatise of Vanes and Counterpoise) Pages 1–3 — Clearly fictional in-world prose (~250 words, zero fake scripture) introducing Air & Balance principles.
+- [ ] M314: Act II — Lost Book #2 (Treatise of Vanes and Counterpoise) Pages 4–6+ — Remaining 3–5 pages (~350 words) embedding exact multi-chamber puzzle clues for Sanctuary 2F.
+- [ ] M315: Act II — Lost Book #2 Recovery Encounter — Guarded archive vault in 2E requiring traversal + possession to retrieve the missing text.
+- [ ] M316: Act II — Journal Cross-Reference & Clue Highlights — Automatically annotate recovered Air & Balance diagrams inside QuestJournal and BookReader.
+- [ ] M317: Act II — Architectural Field Notes & Regime Seam Plaques — 3 examinable stone inscriptions contrasting ancient civic intent against bolted regime control.
+- [ ] M318: Act II — 3-Tier Optional Puzzle Hints (Spindle Heights) — Populate Level 1 (environmental), Level 2 (journal), and Level 3 (direct relationship) hints for Sanctuary 2F.
+- [ ] M319: Act II — Sanctuary 2F Antechamber & Entrance Lock — Ancient-protected masonry gate requiring recovered Air & Balance logic (no modern hack bypass).
+- [ ] M320: Act II — Sanctuary 2F Chamber 1 (Air & Balance Fundamentals) — First puzzle chamber applying Tavi Orun's hint with clean visual feedback.
+- [ ] M321: Act II — Sanctuary 2F Chamber 2 (Possession & Traversal Synthesis) — Mid-sanctuary chamber blending Hat Possession with Air & Balance mechanisms.
+- [ ] M322: Act II — Sanctuary 2F Chamber 3 (Master Air & Balance Trial) — Culminating multi-step architectural puzzle verifying all clues from Lost Book #2.
+- [ ] M323: Act II — Sanctuary 2F Ancient Trial Guardian Encounter — Multi-beat combat trial with 550ms telegraphs, possessable support bots, and clean punish windows.
+- [ ] M324: Act II — Fragment II (Fragment of Breath) Vault & Recovery Sequence — Chamber reveal, Lydian 4-note fanfare, +10 max HP permanent upgrade, and genuineFragments update.
+- [ ] M325: Act II — Ancient Art #1 Unlock (Stamina Expansion) — Permanently add +20 maxStamina (stacking with AI-Guarded Stamina Vaults up to 220) and expand ground recharge +55/s->+70/s with HUD segmented-notch update.
+- [ ] M326: Act II — Sanctuary 2F Permanent Exit Shortcut — Open one-way non-puzzle shortcut back to 2B Sanctuary Pad.
+- [ ] M327: Act II — Act II Ending Hook — Distant monitoring logs faint anomaly at end of Act II while aiAwarenessStage stays 0 until Act III.
+- [ ] M328: Act II — Post-Fragment Knowledge Holder Debrief — Tavi Orun interprets Fragment II's ancient purpose (strictly never anti-AI) and points toward next region.
+- [ ] M329: Act II — Side Chain A City Held by Breath: Part 1 — Survey broken suspended courier cables across Suspended Quarters (2B).
+- [ ] M330: Act II — Side Chain A City Held by Breath: Part 2 — Craft Wind-Tower Gears and repair Wind Vane #1 atop Uplift Pylons (2A).
+- [ ] M331: Act II — Side Chain A City Held by Breath: Part 3 — Use Magnet Bot Polarity Tether to rebalance Counterweight #2 in Counterweight Gorge (2C).
+- [ ] M332: Act II — Side Chain A City Held by Breath: Part 4 — Clear regime signal-dish interference jamming Wind Vane #3 in Wind-Tunnel Spires (2D).
+- [ ] M333: Act II — Side Chain A City Held by Breath: Part 5 — Test restored wind-sail courier line carrying supplies between sky towers.
+- [ ] M334: Act II — Side Chain A City Held by Breath: Part 6 — Permanent courier route restoration, new sky-raft shortcuts, and Tavi Orun celebration.
+- [ ] M335: Act II — Side Chain A City Held by Breath: Part 7 — Uncover Regime Signal Relay log showing distant Civic AI first logging an unexplained atmospheric anomaly.
+- [ ] M336: Act II — Side Chain A City Held by Breath: Part 8 — Award communityTrust (+15), knowledgeRecovery (+10), and Breeze Crisp crafting bonus.
+- [ ] M337: Act II — Memory Shard Set 2 (Voices of the Hall) Shards 1–3 — Hidden in Uplift Pylons (2A), Courier Quarters (2B), and Counterweight Gorge (2C).
+- [ ] M338: Act II — Memory Shard Set 2 (Voices of the Hall) Shards 4–6 — Completing Set 2 (6/6) across Wind-Tunnel Spires (2D) and Relays (2E), zero origin spoilers.
+- [ ] M339: Act II — Spindle Echo Zone #1 (Cloud Balcony) — High-altitude 64x64 Echo Zone revealing phased sky-stepping stones and Feather Balm blueprint.
+- [ ] M340: Act II — Spindle Echo Zone #2 (Spire Crown) — Secret harmonic ledge unlocking aerial time-trial wind-ring shortcut.
+- [ ] M341: Act II — Spindle Magnet Bot Possession Puzzles — Metal counterweight cranes and swinging scrap platforms across 2C–2D.
+- [ ] M342: Act II — Spindle Sky Wildlife & Cloud Ambience — Soaring sky-swifts, drifting cloud ribbons, and 104 BPM F Lydian flute-sine audio.
+- [ ] M343: Act II — Spindle Wind-Tunnel & Calm-Pocket Tuning — Verify every gust corridor provides safe calm pockets so StaminaFall never soft-locks.
+- [ ] M344: Act II — Rare AI-Guarded Stamina Vault #2 (Spindle Regime Relay Vault) — Fortified 2E regime relay guarded by Scout Drones & emblem-coded laser gate housing Thruster Core #2 (+20 permanent maxStamina) with bolted-grey-vs-warm-stone environmental storytelling.
+- [ ] M345: Act II — Spindle Heights -> Drowned Archive Descent Portal — Connect lower counterweight well (2C/2E) down into Drowned Archive 3A.
+- [ ] M346: Act II — Spindle Courier Zip-Lines & Restored Sky Lanterns — Permanent visual upgrades across 2B once courier route reopens.
+- [ ] M347: Act II — Spindle Heights Combat, Difficulty & Scaling Balance Pass — Audit x1.28 Ancient Arts vs x1.12 AI HP across all 4 Difficulty Modes in Spindle Heights.
+- [ ] M348: Act II — Spindle Heights LowRender 60 FPS & Memory Pruning Audit — Verify all 6 sub-zones hold locked 60 FPS in LowRender with clean chunk pruning.
+- [ ] M349: Act II — Spindle Heights End-to-End Quest DAG, Save/Load & Canon Audit — Verify zero broken refs, non-respawning Fragment II, and spoiler-free shards (Voices of the Hall Shards 1–6).
+- [ ] M350: CHECKPOINT LOCK 8 (M350) — Act II Spindle Heights Complete (6 Sub-Zones, Fragment II, Book #2 & Side Chain Audited).
+- [ ] M351: Act III — The Drowned Archive Sub-Zone 3A (Dry Reading Hall) Layout & Safe-Zone — Upper vaulted masonry library with intact dry shelves and Nemi Tal's desk hub with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M352: Act III — Sub-Zone 3A Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Memory & Record environmental hazards.
+- [ ] M353: Act III — Sub-Zone 3A Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M354: Act III — Sub-Zone 3A Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M355: Act III — The Drowned Archive Sub-Zone 3B (Flooded Stacks Upper) Layout & Safe-Zone — Submerged multi-story book stacks with air pockets and ancient waterproof alcoves with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M356: Act III — Sub-Zone 3B Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Memory & Record environmental hazards.
+- [ ] M357: Act III — Sub-Zone 3B Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M358: Act III — Sub-Zone 3B Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M359: Act III — The Drowned Archive Sub-Zone 3C (Acoustic Echo Gallery) Layout & Safe-Zone — Resonant vaulted hall where spoken catalogue codes travel through brass echo tubes with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M360: Act III — Sub-Zone 3C Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Memory & Record environmental hazards.
+- [ ] M361: Act III — Sub-Zone 3C Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M362: Act III — Sub-Zone 3C Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M363: Act III — The Drowned Archive Sub-Zone 3D (Deep Pressure Vaults) Layout & Safe-Zone — Submerged lock-chambers guarded by timed electric fields and Thermal Core wax seals with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M364: Act III — Sub-Zone 3D Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Memory & Record environmental hazards.
+- [ ] M365: Act III — Sub-Zone 3D Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M366: Act III — Sub-Zone 3D Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M367: Act III — The Drowned Archive Sub-Zone 3E (Preservation AI Core Room) Layout & Safe-Zone — Intact ancient-compatible local archive bay tended by a gentle Friendly Preservation AI with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M368: Act III — Sub-Zone 3E Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Memory & Record environmental hazards.
+- [ ] M369: Act III — Sub-Zone 3E Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M370: Act III — Sub-Zone 3E Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M371: Act III — The Drowned Archive Sub-Zone 3F (Memory & Record Sanctuary) Layout & Safe-Zone — Three-chamber 3-dial cross-reference sanctuary housing Fragment III with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M372: Act III — Sub-Zone 3F Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Memory & Record environmental hazards.
+- [ ] M373: Act III — Sub-Zone 3F Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M374: Act III — Sub-Zone 3F Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M375: Act III — Nemi Tal (nemi_tal) CharacterDefinition & Routine — Safe-zone waypoints, unique silhouette prop, and 48x48 4-mood portrait wiring.
+- [ ] M376: Act III — Nemi Tal Dialogue Trees Part 1 (States 1–4) — Substantive 12–24 line trees (initial, lore_inquiry, task_active, clue_shared) with branching questions.
+- [ ] M377: Act III — Nemi Tal Dialogue Trees Part 2 (States 5–8) — Reactive trees (sanctuary_ready, region_restored, post_betrayal, finale_alliance) synced to StoryFlags.
+- [ ] M378: Act III — The Drowned Archive Local Settlers & Secondary Cast — 3 regional NPCs offering environmental observations, craft tips, and lived-in community context.
+- [ ] M379: Act III — Nemi Tal Community Task Part 1 (Survey & Preparation) — Opening investigation objectives teaching Memory & Record mechanics organically.
+- [ ] M380: Act III — Nemi Tal Community Task Part 2 (Field Restoration) — Executing practical Memory & Record infrastructure repair across sub-zones 3B–3D.
+- [ ] M381: Act III — Nemi Tal Community Task Part 3 (Permanent World Swap) — Permanent before/after restoration tiles, communityTrust boost, and Sanctuary clue reward.
+- [ ] M382: Act III — Rivan & Regional Campfire Check-In — Optional companion dialogue reacting to The Drowned Archive's architecture and rising civic stakes.
+- [ ] M383: Act III — Lost Book #3 (Catalogues of Dry, Wet, and Echo) Pages 1–3 — Clearly fictional in-world prose (~250 words, zero fake scripture) introducing Memory & Record principles.
+- [ ] M384: Act III — Lost Book #3 (Catalogues of Dry, Wet, and Echo) Pages 4–6+ — Remaining 3–5 pages (~350 words) embedding exact multi-chamber puzzle clues for Sanctuary 3F.
+- [ ] M385: Act III — Lost Book #3 Recovery Encounter — Guarded archive vault in 3E requiring traversal + possession to retrieve the missing text.
+- [ ] M386: Act III — Journal Cross-Reference & Clue Highlights — Automatically annotate recovered Memory & Record diagrams inside QuestJournal and BookReader.
+- [ ] M387: Act III — Architectural Field Notes & Regime Seam Plaques — 3 examinable stone inscriptions contrasting ancient civic intent against bolted regime control.
+- [ ] M388: Act III — 3-Tier Optional Puzzle Hints (The Drowned Archive) — Populate Level 1 (environmental), Level 2 (journal), and Level 3 (direct relationship) hints for Sanctuary 3F.
+- [ ] M389: Act III — Sanctuary 3F Antechamber & Entrance Lock — Ancient-protected masonry gate requiring recovered Memory & Record logic (no modern hack bypass).
+- [ ] M390: Act III — Sanctuary 3F Chamber 1 (Memory & Record Fundamentals) — First puzzle chamber applying Nemi Tal's hint with clean visual feedback.
+- [ ] M391: Act III — Sanctuary 3F Chamber 2 (Possession & Traversal Synthesis) — Mid-sanctuary chamber blending Hat Possession with Memory & Record mechanisms.
+- [ ] M392: Act III — Sanctuary 3F Chamber 3 (Master Memory & Record Trial) — Culminating multi-step architectural puzzle verifying all clues from Lost Book #3.
+- [ ] M393: Act III — Sanctuary 3F Ancient Trial Guardian Encounter — Multi-beat combat trial with 550ms telegraphs, possessable support bots, and clean punish windows.
+- [ ] M394: Act III — Fragment III (Fragment of Record) Vault & Recovery Sequence — Chamber reveal, Lydian 4-note fanfare, +10 max HP permanent upgrade, and genuineFragments update.
+- [ ] M395: Act III — Friendly Preservation AI Alliance — Deep multi-tree dialogue with the Archive Preservation AI proving AI is not inherently evil (aiAccountability +25).
+- [ ] M396: Act III — Sanctuary 3F Permanent Exit Shortcut — Open one-way non-puzzle shortcut back to 3B Sanctuary Pad.
+- [ ] M397: Act III — AI Awareness Stage 1 Trigger (Act III) — Recovering Fragment III triggers aiAwarenessStage = 1 (Investigating) with scout probes scanning anomalies.
+- [ ] M398: Act III — Post-Fragment Knowledge Holder Debrief — Nemi Tal interprets Fragment III's ancient purpose (strictly never anti-AI) and points toward next region.
+- [ ] M399: Act III — Side Chain The Index Beneath the Water: Part 1 — Decode the Dry Reading Hall (3A) shelf numbering plaque with Nemi Tal.
+- [ ] M400: Act III — Side Chain The Index Beneath the Water: Part 2 — Dive through Flooded Stacks (3B) to transcribe submerged waterproof clay tags.
+- [ ] M401: Act III — Side Chain The Index Beneath the Water: Part 3 — Use Acoustic Echo Gallery (3C) tubes to match spoken tone indices.
+- [ ] M402: Act III — Side Chain The Index Beneath the Water: Part 4 — Infer the unified 3-system cross-reference matrix without brute-force guessing.
+- [ ] M403: Act III — Side Chain The Index Beneath the Water: Part 5 — Recover the bronze Master Index Plate from Deep Pressure Vaults (3D) via Scout Drone cloak.
+- [ ] M404: Act III — Side Chain The Index Beneath the Water: Part 6 — Install Master Index Plate into Nemi Tal's dry desk and sync Preservation AI archive.
+- [ ] M405: Act III — Side Chain The Index Beneath the Water: Part 7 — Cross-link recovered historical records into the player's QuestJournal lore tab.
+- [ ] M406: Act III — Side Chain The Index Beneath the Water: Part 8 — Award knowledgeRecovery (+15), communityTrust (+10), and permanent Flooded Stack air-lock shortcuts.
+- [ ] M407: Act III — Memory Shard Set 3 (The Quiet Override) Shards 1–3 — Hidden in Dry Reading Hall (3A), Flooded Stacks (3B), and Echo Gallery (3C), spoilerGuardPassed: true.
+- [ ] M408: Act III — Memory Shard Set 3 (The Quiet Override) Shards 4–6 — Completing Set 3 (6/6) in Deep Pressure Vaults (3D) and AI Core Room (3E), documenting officials altering AI safeguards.
+- [ ] M409: Act III — Archive Echo Zone #1 (Submerged Reading Alcove) — Phase-shifted glass gallery holding Archive Index Frame blueprint.
+- [ ] M410: Act III — Archive Echo Zone #2 (Echo Vault) — Hidden harmonic chamber behind brass tubes revealing ancient librarian correspondence.
+- [ ] M411: Act III — Archive Thermal Core & Scout Drone Puzzles — Melt wax-sealed scroll tubes and phase-cloak through submerged electric barriers.
+- [ ] M412: Act III — Archive Underwater Audio & Lighting — 76 BPM C Natural Minor glass-bell track, muffled underwater filter, and glowing bioluminescent algae.
+- [ ] M413: Act III — Archive Sluice Drainage Mechanics — Toggle pressure locks in 3B/3D using 10Hz 2D water flow to dry flooded catalogue rooms.
+- [ ] M414: Act III — Archive Wildlife & Bioluminescence — Glowing cave moths in dry halls and luminous pond-amphibians in flooded galleries.
+- [ ] M415: Act III — Drowned Archive -> Emberglass Reach Thermal Ascent Portal — Connect 3D/3E heat-vent shaft up into Emberglass Reach 4A.
+- [ ] M416: Act III — Act I–III Cumulative Canon & Progression Audit — Verify Stage 0 -> Stage 1 transition and 3 genuine fragments tracked cleanly.
+- [ ] M417: Act III — The Drowned Archive Combat, Difficulty & Scaling Balance Pass — Audit x1.28 Ancient Arts vs x1.12 AI HP across all 4 Difficulty Modes in The Drowned Archive.
+- [ ] M418: Act III — The Drowned Archive LowRender 60 FPS & Memory Pruning Audit — Verify all 6 sub-zones hold locked 60 FPS in LowRender with clean chunk pruning.
+- [ ] M419: Act III — The Drowned Archive End-to-End Quest DAG, Save/Load & Canon Audit — Verify zero broken refs, non-respawning Fragment III, and spoiler-free shards (The Quiet Override Shards 1–6).
+- [ ] M420: CHECKPOINT LOCK 9 (M420) — Act III The Drowned Archive Complete (6 Sub-Zones, Fragment III, Book #3 & Side Chain Audited).
+- [ ] M421: Act IV — Emberglass Reach Sub-Zone 4A (Sun-Baked Approaches) Layout & Safe-Zone — Terraced terracotta cliffs, harsh direct sun shafts, and carved shade overhangs with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M422: Act IV — Sub-Zone 4A Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Heat & Shade environmental hazards.
+- [ ] M423: Act IV — Sub-Zone 4A Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M424: Act IV — Sub-Zone 4A Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M425: Act IV — Emberglass Reach Sub-Zone 4B (Shade Verandas & Mahir's Yard) Layout & Safe-Zone — Cool colonnaded masonry courtyard, stonecutter workshop, and Mahir Sen's hub with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M426: Act IV — Sub-Zone 4B Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Heat & Shade environmental hazards.
+- [ ] M427: Act IV — Sub-Zone 4B Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M428: Act IV — Sub-Zone 4B Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M429: Act IV — Emberglass Reach Sub-Zone 4C (Thermal Glassworks) Layout & Safe-Zone — Ancient fused-emberglass kilns, updraft vents, and Emberglass ore veins (Tier 2 Pick) with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M430: Act IV — Sub-Zone 4C Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Heat & Shade environmental hazards.
+- [ ] M431: Act IV — Sub-Zone 4C Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M432: Act IV — Sub-Zone 4C Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M433: Act IV — Emberglass Reach Sub-Zone 4D (Broken Aqueduct Bridge) Layout & Safe-Zone — Damaged stone load-bearing bridge linking Emberglass Reach toward Hollow Meridian with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M434: Act IV — Sub-Zone 4D Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Heat & Shade environmental hazards.
+- [ ] M435: Act IV — Sub-Zone 4D Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M436: Act IV — Sub-Zone 4D Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M437: Act IV — Emberglass Reach Sub-Zone 4E (Cooling Passages) Layout & Safe-Zone — Blocked subterranean wind-cooling ducts jammed by regime construction rubble with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M438: Act IV — Sub-Zone 4E Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Heat & Shade environmental hazards.
+- [ ] M439: Act IV — Sub-Zone 4E Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M440: Act IV — Sub-Zone 4E Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M441: Act IV — Emberglass Reach Sub-Zone 4F (Sun Vault Sanctuary) Layout & Safe-Zone — Three-chamber pivoting-bronze-mirror solar sanctuary housing Fragment IV with verified 20x14 clear-air Prefab Safe-Zones and Sanctuary Pad.
+- [ ] M442: Act IV — Sub-Zone 4F Traversal & Biome Hazards — Vertical pulse-thrust drifting-jump shafts, grounded sprint ledges, and Heat & Shade environmental hazards.
+- [ ] M443: Act IV — Sub-Zone 4F Encounters & Possession Routes — Tactical round-bot placements tailored for Hat Possession counterplay and sandbox shortcuts.
+- [ ] M444: Act IV — Sub-Zone 4F Lore Landmarks, Ore Veins & Portal Links — Environmental regime-layering clues, biome resource veins, and bi-directional sub-zone portals.
+- [ ] M445: Act IV — Mahir Sen (mahir_sen) CharacterDefinition & Routine — Safe-zone waypoints, unique silhouette prop, and 48x48 4-mood portrait wiring.
+- [ ] M446: Act IV — Mahir Sen Dialogue Trees Part 1 (States 1–4) — Substantive 12–24 line trees (initial, lore_inquiry, task_active, clue_shared) with branching questions.
+- [ ] M447: Act IV — Mahir Sen Dialogue Trees Part 2 (States 5–8) — Reactive trees (sanctuary_ready, region_restored, post_betrayal, finale_alliance) synced to StoryFlags.
+- [ ] M448: Act IV — Emberglass Reach Local Settlers & Secondary Cast — 3 regional NPCs offering environmental observations, craft tips, and lived-in community context.
+- [ ] M449: Act IV — Mahir Sen Community Task Part 1 (Survey & Preparation) — Opening investigation objectives teaching Heat & Shade mechanics organically.
+- [ ] M450: Act IV — Mahir Sen Community Task Part 2 (Field Restoration) — Executing practical Heat & Shade infrastructure repair across sub-zones 4B–4D.
+- [ ] M451: Act IV — Mahir Sen Community Task Part 3 (Permanent World Swap) — Permanent before/after restoration tiles, communityTrust boost, and Sanctuary clue reward.
+- [ ] M452: Act IV — Rivan & Regional Campfire Check-In — Optional companion dialogue reacting to Emberglass Reach's architecture and rising civic stakes.
+- [ ] M453: Act IV — Lost Book #4 (Orientation of Light and Cool Stone) Pages 1–3 — Clearly fictional in-world prose (~250 words, zero fake scripture) introducing Heat & Shade principles.
+- [ ] M454: Act IV — Lost Book #4 (Orientation of Light and Cool Stone) Pages 4–6+ — Remaining 3–5 pages (~350 words) embedding exact multi-chamber puzzle clues for Sanctuary 4F.
+- [ ] M455: Act IV — Lost Book #4 Recovery Encounter — Guarded archive vault in 4E requiring traversal + possession to retrieve the missing text.
+- [ ] M456: Act IV — Journal Cross-Reference & Clue Highlights — Automatically annotate recovered Heat & Shade diagrams inside QuestJournal and BookReader.
+- [ ] M457: Act IV — Architectural Field Notes & Regime Seam Plaques — 3 examinable stone inscriptions contrasting ancient civic intent against bolted regime control.
+- [ ] M458: Act IV — 3-Tier Optional Puzzle Hints (Emberglass Reach) — Populate Level 1 (environmental), Level 2 (journal), and Level 3 (direct relationship) hints for Sanctuary 4F.
+- [ ] M459: Act IV — Sanctuary 4F Antechamber & Entrance Lock — Ancient-protected masonry gate requiring recovered Heat & Shade logic (no modern hack bypass).
+- [ ] M460: Act IV — Sanctuary 4F Chamber 1 (Heat & Shade Fundamentals) — First puzzle chamber applying Mahir Sen's hint with clean visual feedback.
+- [ ] M461: Act IV — Sanctuary 4F Chamber 2 (Possession & Traversal Synthesis) — Mid-sanctuary chamber blending Hat Possession with Heat & Shade mechanisms.
+- [ ] M462: Act IV — Sanctuary 4F Chamber 3 (Master Heat & Shade Trial) — Culminating multi-step architectural puzzle verifying all clues from Lost Book #4.
+- [ ] M463: Act IV — Sanctuary 4F Ancient Trial Guardian Encounter — Multi-beat combat trial with 550ms telegraphs, possessable support bots, and clean punish windows.
+- [ ] M464: Act IV — Fragment IV (Fragment of Temper) Vault & Recovery Sequence — Chamber reveal, Lydian 4-note fanfare, +10 max HP permanent upgrade, and genuineFragments update.
+- [ ] M465: Act IV — Ancient Art #2 Unlock (Resonance Pulse — KeyR) — Unlock 110px acoustic pulse interrupting telegraphs and revealing hidden cracked walls/Echo Zones.
+- [ ] M466: Act IV — Sanctuary 4F Permanent Exit Shortcut — Open one-way non-puzzle shortcut back to 4B Sanctuary Pad.
+- [ ] M467: Act IV — AI Awareness Stage 2 Patrol Escalation — aiAwarenessStage = 2 (Active Pursuit) deploys coordinated lead-aiming patrols & Scout Drone evasive sidesteps.
+- [ ] M468: Act IV — Post-Fragment Knowledge Holder Debrief — Mahir Sen interprets Fragment IV's ancient purpose (strictly never anti-AI) and points toward next region.
+- [ ] M469: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 1 — Meet Mahir Sen at Shade Verandas (4B) to examine chisel-mark rubbings.
+- [ ] M470: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 2 — Inspect ancient load-bearing stone seams in Sun-Baked Approaches (4A).
+- [ ] M471: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 3 — Contrast regime bolted steel stress fractures against original masonry in Thermal Glassworks (4C).
+- [ ] M472: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 4 — Survey structural collapse points along Broken Aqueduct Bridge (4D).
+- [ ] M473: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 5 — Use Resonance Pulse (or Hat) to map hollow vs. solid foundation arches beneath 4D.
+- [ ] M474: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 6 — Craft Shade Louvers & Dressed Stone braces to stabilize the Emberglass bridge abutment.
+- [ ] M475: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 7 — Discover the bridge's twin anchor extends deep into Hollow Meridian (unlocks Act V Part 2 continuation!).
+- [ ] M476: Act IV — Side Chain The Grammar of Stone (Part 1 — Emberglass Reach): Part 8 — Award knowledgeRecovery (+10), officialControl (-10), and Tempered Pick (T2) recipe guidance.
+- [ ] M477: Act IV — Memory Shard Set 6 (The Dissenting Engineer) Shards 1–3 — Early whistle-blower records in 4A, 4C, and 4E (zero origin spoilers).
+- [ ] M478: Act IV — Emberglass Echo Zone #1 (Sun-Dial Court) — Phase-shift alcove revealing Amber Salve heat-immunity blueprint.
+- [ ] M479: Act IV — Emberglass Echo Zone #2 (Kiln Gallery) — Secret resonant chamber revealing ancient glassmakers' cooling formulas.
+- [ ] M480: Act IV — Emberglass Heat & Shade Gameplay Tuning — Verify every sunlit gap has reachable shade verandas and Thermal Core vents.
+- [ ] M481: Act IV — Emberglass Tier 2 Tempered Pick & Emberglass Mining — Place rich Emberglass ore veins in 4C/4E rewarding Tier 2 pick upgrade.
+- [ ] M482: Act IV — Rare AI-Guarded Stamina Vault #3 (Emberglass Solar Relay Vault) & Stage 2 Patrols — Fortified 4D vault guarded by Stage 2 lead-aiming patrols & Thermal Core cryo-seal gate housing Thruster Core #3 (+20 permanent maxStamina) without blocking safe zones.
+- [ ] M483: Act IV — Emberglass Audio & Visual Shimmer — 98 BPM E Phrygian Dominant plucked strings + heat-shimmer particles (disabled cleanly in LowRender).
+- [ ] M484: Act IV — Emberglass Thermal Core Possession Puzzles — Float through scorching vents to power solar shutters and melt kiln seals.
+- [ ] M485: Act IV — Emberglass Reach -> Hollow Meridian Descent Shaft — Connect 4D/4E subterranean mason stair directly into Hollow Meridian 5A.
+- [ ] M486: Act IV — Emberglass Restored Cooling Passages — Permanent breeze ribbons and cool shaded courtyards across 4B and 4E.
+- [ ] M487: Act IV — Emberglass Reach Combat, Difficulty & Scaling Balance Pass — Audit x1.28 Ancient Arts vs x1.12 AI HP across all 4 Difficulty Modes in Emberglass Reach.
+- [ ] M488: Act IV — Emberglass Reach LowRender 60 FPS & Memory Pruning Audit — Verify all 6 sub-zones hold locked 60 FPS in LowRender with clean chunk pruning.
+- [ ] M489: Act IV — Emberglass Reach End-to-End Quest DAG, Save/Load & Canon Audit — Verify zero broken refs, non-respawning Fragment IV, and spoiler-free shards (The Dissenting Engineer Shards 1–3).
+- [ ] M490: CHECKPOINT LOCK 10 (M490) — Act IV Emberglass Reach Complete (6 Sub-Zones, Fragment IV, Book #4 & Side Chain Audited).
+
+## Phase 7 — Acts V–VII: Betrayal, Ecological Repair & Aerie Synthesis (18 Sub-Zones, M491–M690)
+- [ ] M491: Act V — Hollow Meridian Sub-Zone 5A (Subterranean Shafts) Layout & Safe-Zone — Deep descending crystal galleries with 20x14 clear-air safe zones and Sanctuary Pad.
+- [ ] M492: Act V — Sub-Zone 5A Traversal & Acoustic Hazards — Moving rock formations, timed electric shafts, and vibrating cavern wind-chimes.
+- [ ] M493: Act V — Sub-Zone 5A Encounters & Resonance Bot Routes — Tactical cavern patrols introducing Resonance Bot possession puzzles.
+- [ ] M494: Act V — Sub-Zone 5A Ore Veins & Portal Links — Deep Resonance Crystal veins (Tier 3 Harmonic Pick) and Emberglass/Meridian portal link.
+- [ ] M495: Act V — Sub-Zone 5B (Tunnel Keeper Refuge) Layout & Safe-Zone — Sheltered underground community carved into natural acoustic domes.
+- [ ] M496: Act V — Sub-Zone 5B Tunnel Keeper Elder & Cast CharacterDefinitions — Safe-zone schedules, lanterns, and 48x48 portraits.
+- [ ] M497: Act V — Sub-Zone 5B Tunnel Keeper Dialogues Part 1 (States 1–4) — 12–20 line dialogues explaining cavern collapses and regime detention raids.
+- [ ] M498: Act V — Sub-Zone 5B Tunnel Keeper Dialogues Part 2 (States 5–8) — Reactive post-betrayal shelter, rescue coordination, and Act IX ally commitment.
+- [ ] M499: Act V — Sub-Zone 5B Rivan Hindsight Clues — Subtle, emotionally grounded conversations where Rivan shows strain over detained loved ones without spoiling the betrayal.
+- [ ] M500: Act V — Sub-Zone 5B Evacuation Corridor Community Task Part 1 — Clear collapsed tunnel ribs and brace acoustic arches in 5D.
+- [ ] M501: Act V — Sub-Zone 5B Evacuation Corridor Community Task Part 2 — Permanent safe refugee tunnel restoration unlocking communityTrust (+15).
+- [ ] M502: Act V — Sub-Zone 5C (Crystal Choir Caverns) Layout & Safe-Zone — Multi-level cavern of natural pitched crystal columns.
+- [ ] M503: Act V — Sub-Zone 5C Acoustic Geometry & Hidden Walls — Resonance Bot Harmonic Pulse and Art #2 Resonance Pulse reveal secret harmonic bridges.
+- [ ] M504: Act V — Sub-Zone 5C Moving Rock & Minefield Gauntlet — Chained cavern hazards protecting Lost Book #5 vault.
+- [ ] M505: Act V — Sub-Zone 5C Lost Book #5 (Harmonics of Hollow Stone) Pages 1–3 — Clearly fictional acoustic-architecture treatise (~280 words).
+- [ ] M506: Act V — Sub-Zone 5C Lost Book #5 Pages 4–7 — Remaining pages (~350 words) encoding the 4-pillar ascending-pitch harmonic rule.
+- [ ] M507: Act V — Sub-Zone 5C Harmonic Pick (Tier 3) Crafting & Resonance Crystal Veins — Enable Tier 3 Harmonic Pick upgrade for dense cavern crystals.
+- [ ] M508: Act V — Sub-Zone 5D (Evacuation Seam & Bridge Anchor) Layout & Safe-Zone — Deep foundation seam directly beneath Emberglass's Broken Aqueduct Bridge.
+- [ ] M509: Act V — Side Chain The Grammar of Stone (Part 2 — Hollow Meridian) Step 1 — Inspect twin ancient tool-marks anchoring the deep bridge pier in 5D.
+- [ ] M510: Act V — Side Chain The Grammar of Stone (Part 2) Step 2 — Clear regime anchor-bolts causing resonance fractures across the load path.
+- [ ] M511: Act V — Side Chain The Grammar of Stone (Part 2) Step 3 — Install Harmonic Arch Key restoring the full Emberglass <-> Meridian bridge shortcut.
+- [ ] M512: Act V — Side Chain The Grammar of Stone (Part 2) Completion — Mahir Sen & Tunnel Keeper debrief awarding knowledgeRecovery (+15) and officialControl (-15).
+- [ ] M513: Act V — Sub-Zone 5E (Resonance Sanctuary) Antechamber & Seal — Acoustic lock rejecting brute-force hits until hidden wall echo ripples are read.
+- [ ] M514: Act V — Sanctuary 5E Chamber 1 (Two-Tone Echo Bridge) — Tune crystal pillars via Hat throw to materialize harmonic walkways.
+- [ ] M515: Act V — Sanctuary 5E Chamber 2 (Resonance Bot & Shield Sphere Synthesis) — Reflect cavern turrets while ringing hidden pitch chambers.
+- [ ] M516: Act V — Sanctuary 5E Chamber 3 (4-Pillar Ascending-Pitch Master Trial) — Complete exact Doc 06 Resonance & Structure puzzle verifying Lost Book #5.
+- [ ] M517: Act V — Sanctuary 5E Harmonic Guardian Combat Trial — Multi-beat acoustic construct fight with beat-synced shockwaves and punish windows.
+- [ ] M518: Act V — Fragment V (Fragment of Resonance) Recovery — Authentic Fragment V added to genuineFragments (+10 max HP, Lydian fanfare, permanent exit shortcut).
+- [ ] M519: Act V — 3-Tier Puzzle Hints for Resonance Sanctuary (5E) — Level 1/2/3 hints registered cleanly in Hint Engine.
+- [ ] M520: Act V — Sub-Zone 5F (Vey's False-Fragment Ambush Chamber) Layout — Ornate regime-staged vault dressed to imitate an ancient sanctuary.
+- [ ] M521: Act V — Rivan's Coerced Betrayal Sequence (Part 1 — The Lure) — Rivan leads the player into 5F believing Director Vey will release detained loved ones.
+- [ ] M522: Act V — Director Vey Confrontation & False Fragment Reveal — Vey locks the chamber, exposes the coerced bargain, and unveils the replica/false fragment.
+- [ ] M523: Act V — False-Fragment Ambush Multi-Wave Encounter — Survive Vey's executive drones and turrets inside 5F using Hat Possession and Parry.
+- [ ] M524: Act V — Tunnel Keeper Rescue Escape Sequence — Tunnel Keepers breach the rear acoustic seam, pulling the player safely back to 5B Refuge.
+- [ ] M525: Act V — STRICT CANON LOCK: Decoy Fragment Exclusion & AI Stage 3 Lockdown — Mark decoy_vey (countsTowardSevenGate: false, exposedAsDecoy: true) NEVER incrementing genuineFragments; trigger aiAwarenessStage = 3 (Regional Lockdown).
+- [ ] M526: Act V — Post-Betrayal Emotional Fallout Dialogues — Updated post_betrayal trees for Mira Venn, Daya Rell, Tavi Orun, Nemi Tal, Mahir Sen, and Tunnel Keepers.
+- [ ] M527: Act V — Side Chain The Price of a Promise Part 1 (Detention Ledger Discovery) — Infiltrate 5F perimeter relay to recover encrypted detention manifests.
+- [ ] M528: Act V — Side Chain The Price of a Promise Part 2 (Exposing Vey's Broken Bargain) — Uncover proof Director Vey never intended to free Rivan's loved ones (officialControl -15).
+- [ ] M529: Act V — Side Chain The Price of a Promise Part 3 (Detention Block Approach) — Scout Drone phase-cloak infiltration through Stage 3 laser traps.
+- [ ] M530: Act V — Side Chain The Price of a Promise Part 4 (Shield & Breaker Rescue) — Disable detention locks without lethal force to escort detained citizens safely.
+- [ ] M531: Act V — Side Chain The Price of a Promise Part 5 (Refuge Reunion) — Detained loved ones reach Tunnel Keeper Refuge (5B); unlocks full Act VII Rivan resolution options.
+- [ ] M532: Act V — Side Chain The Price of a Promise Completion — Record exact story flags enabling rejected, supervised_restitution, and cooperation_without_forgiveness in Act VII.
+- [ ] M533: Act V — Memory Shard Set 6 (The Dissenting Engineer) Shards 4–6 — Complete Set 6 (6/6) hidden in 5A, 5C, and 5F perimeter (strictly spoilerGuardPassed: true).
+- [ ] M534: Act V — Hollow Meridian Echo Zone #1 (Choir Alcove) — Phase-shift cavern revealing Acoustic Tuning Fork utility blueprint.
+- [ ] M535: Act V — Hollow Meridian Echo Zone #2 (Deep Seam) — Hidden harmonic vault with Resonance Draught recipe and mason history.
+- [ ] M536: Act V — AI Stage 3 Regional Lockdown Escalation — Deploy Stage 3 lead-aiming (0.60) and coordinated interceptor patrols across 5A–5F and revisited regions.
+- [ ] M537: Act V — Hollow Meridian Audio & Lighting Pass — 82 BPM A Whole-Tone/Dorian crystal chimes, cavern delay, and violet crystal bloom (LowRender clean bypass).
+- [ ] M538: Act V — Hollow Meridian Cavern Wildlife — Glowing acoustic moths and crystal-burrow foxes populating restored 5B refuge.
+- [ ] M539: Act V — Hollow Meridian -> Verdant Circuit Ascent Portal — Connect 5B/5D restored rail lift upward into Verdant Circuit 6A.
+- [ ] M540: Act V — Hollow Meridian Sub-Zone Portal & Safe-Zone Audit (5A–5F) — Verify all 6 sub-zones connected cleanly on seed #295150 and random seeds.
+- [ ] M541: Act V — Betrayal & Decoy Exclusion Regression Verification — Assert decoy_vey is never counted toward the 7-fragment gate under save/load or replay.
+- [ ] M542: Act V — Hollow Meridian Difficulty Scaling Pass — Verify 5F ambush and 5E guardian trial feel fair across Explorer, Balanced, Veteran, and Timeless.
+- [ ] M543: Act V — Hollow Meridian LowRender 60 FPS Audit — Profile cavern crystal lighting bypass and 60-particle cap across 5A–5F.
+- [ ] M544: Act V — Act V Quest DAG & Zero-Grind Verification — Confirm Evacuation, Grammar of Stone Part 2, and Price of a Promise pass DAG feasibility.
+- [ ] M545: Act V — Act V Save/Load Checkpoint Continuity Test — Verify saving before/after betrayal preserves Rivan flags, Stage 3, and Fragment V cleanly.
+- [ ] M546: Act V — Act V Environmental Storytelling Polish — Add broken regime surveillance cables, chalk refuge signs, and acoustic mural carvings.
+- [ ] M547: Act V — Rare AI-Guarded Stamina Vault #4 (Hollow Meridian Resonance & Laser Vault) — Fortified 5D structure guarded by Stage 3 squads & Crusher/Scout/Resonance emblem gates housing Thruster Core #4 (+20 permanent maxStamina) plus hidden supply caches.
+- [ ] M548: Act V — Act V World Atlas Minimap & Fast-Travel Links — Register 5A, 5B, and 5E Sanctuary Pads with golden Tunnel Keeper pins.
+- [ ] M549: Act V — Act V Journal Synthesis Update — Update player's mystery timeline connecting Vey's override patterns to upcoming Verdant Circuit.
+- [ ] M550: Act V — Act V Rivan Evidence Log — Dedicated journal dossier organizing Vey's broken bargain proof for Act VII confrontation.
+- [ ] M551: Act V — Act V Resonance Pillar Audio/Visual Sync — Ensure all 4 sanctuary pillars show distinct pitch glyphs + colorblind-safe wave rings when muted.
+- [ ] M552: Act V — Act V Ambush Escape Camera & Spawn Safety — Verify zero camera snag or soft-lock during 5F -> 5B emergency transition.
+- [ ] M553: Act V — Act V Post-Lockdown Hub Check-In — Optional Mira Venn dispatch reacting to Stage 3 lockdown and preparing Verdant Circuit entry.
+- [ ] M554: Act V — Act V Sandbox Resource Balance — Verify Resonance Crystal, Scrap Metal, and Dressed Stone availability across 5A–5D.
+- [ ] M555: Act V — Act V Combat Token & Lead-Aim Telemetry Audit — Confirm max 2/3 attack tokens prevent unfair projectile spam in 5F ambush.
+- [ ] M556: Act V — Act V Muted-Playability Audit — Verify Resonance Sanctuary (5E) is 100% solvable muted via visual harmonic wave glyphs.
+- [ ] M557: Act V — Act V Static Canon & Spoiler-Guard Audit — Verify zero shards, notes, or dialogues prematurely reveal player's creation.
+- [ ] M558: Act V — Act V End-to-End Playthrough Verification — Automated quest/puzzle/flag walkthrough from 5A through 5F escape.
+- [ ] M559: Act V — Act V Bug-Sweep & Code Hygiene Refactor — Clean up any unused imports or duplicated hazard helpers across Phase 7A.
+- [ ] M560: CHECKPOINT LOCK 11 (M560) — Act V Hollow Meridian Complete (Fragment V, Betrayal, Decoy Exclusion, Grammar of Stone Pt 2 & Price of a Promise Audited).
+- [ ] M561: Act VI — Verdant Circuit Sub-Zone 6A (Rewilded Rail Approaches) Layout & Safe-Zone — Overgrown industrial viaducts with blooming vines and arrival Sanctuary Pad.
+- [ ] M562: Act VI — Sub-Zone 6A Traversal, Conveyors & Timed Laser Traps — Reclaimed conveyor lines, vine swings, and Stage 3 security beams.
+- [ ] M563: Act VI — Sub-Zone 6A Encounters & Magnet Bot Routes — Tactical foundry patrols and suspended cargo counterweights.
+- [ ] M564: Act VI — Sub-Zone 6A Ore Veins & Portal Links — Rich Scrap Metal, Timber, and Mossy Terrace veins linking 5D -> 6A -> 6B.
+- [ ] M565: Act VI — Sub-Zone 6B (Terraced Foundry Gardens) Layout & Safe-Zone — Sunlit terraced greenhouses interlaced with quiet local maintenance channels.
+- [ ] M566: Act VI — Aven Dho (aven_dho) CharacterDefinition & Safe-Zone Routine — Root-shears sprite prop, 48x48 4-mood portrait, and garden terrace waypoints.
+- [ ] M567: Act VI — Aven Dho Dialogue Trees Part 1 (States 1–4) — 12–24 line discussions on ethical technology serving nature vs. regime command overrides.
+- [ ] M568: Act VI — Aven Dho Dialogue Trees Part 2 (States 5–8) — Reactive restoration, post-override, and Act IX alliance dialogue trees.
+- [ ] M569: Act VI — Animal Caretakers & Foundry Gardeners Secondary Cast — Caretaker NPCs introducing injured habitat wildlife and local bot history.
+- [ ] M570: Act VI — Sub-Zone 6C (Regime Command Override Hub) Layout & Safe-Zone — Bolted steel server gantries clamping down on local garden automation.
+- [ ] M571: Act VI — Sub-Zone 6C Separating Corrupted Command Layer Task — Disable regime override relays while protecting intact local garden bots.
+- [ ] M572: Act VI — Sub-Zone 6C Proof of Director Vey's AI Override — Recover signed executive override logs proving officials corrupted existing AI (officialControl -15).
+- [ ] M573: Act VI — Sub-Zone 6D (Maintenance Bot Bays) Layout & Safe-Zone — Repair bays where benign local bots struggle against conflicting regime directives.
+- [ ] M574: Act VI — Sub-Zone 6D Lost Book #6 (Symbiosis of Root and Wheel) Pages 1–3 — Clearly fictional ecological-engineering text (~280 words).
+- [ ] M575: Act VI — Sub-Zone 6D Lost Book #6 Pages 4–7 — Remaining pages (~350 words) detailing dual-bot water and light equilibrium for Sanctuary 6F.
+- [ ] M576: Act VI — Sub-Zone 6E (Pollinator & Quiet Wildlife Refuge) Layout & Safe-Zone — Sheltered valley awaiting restoration into a permanent quiet habitat.
+- [ ] M577: Act VI — Sub-Zone 6F (Living Foundry Sanctuary) Antechamber & Ecological Seal — Ancient-protected living root door requiring Ecological Integration logic.
+- [ ] M578: Act VI — Sanctuary 6F Chamber 1 (Solar Shutter Orientation) — Balance shade and sun across terraced seedling beds via Hat switches.
+- [ ] M579: Act VI — Sanctuary 6F Chamber 2 (Irrigation & Bot Routing) — Possess Magnet Bot & Thermal Core to open blocked irrigation valves.
+- [ ] M580: Act VI — Sanctuary 6F Chamber 3 (Dual-Bot Living Root Bridge) — Reroute 2 local maintenance bots to balance water and light simultaneously so living roots span the chasm.
+- [ ] M581: Act VI — Sanctuary 6F Overridden Sentinel Trial — Combat trial where freeing corrupted sub-drones weakens the sentinel's armor.
+- [ ] M582: Act VI — Fragment VI (Fragment of Balance) Recovery — Authentic Fragment VI (+10 max HP, fanfare, permanent exit shortcut to 6B).
+- [ ] M583: Act VI — Ancient Art #3 Unlock (Air-Dash — KeyC) — Unlock 1.8s cd 300 px/s i-frame dash with teal afterimages (usable during StaminaFall at >=15 stamina).
+- [ ] M584: Act VI — 3-Tier Puzzle Hints for Living Foundry Sanctuary (6F) — Level 1/2/3 hints wired into Hint Drawer.
+- [ ] M585: Act VI — Side Chain A Garden in the Machine Part 1 — Inspect jammed greenhouse irrigation valves and reroute maintenance bot #1.
+- [ ] M586: Act VI — Side Chain A Garden in the Machine Part 2 — Craft Pollinator Planters & Irrigation Valves to restore the blooming pollinator corridor.
+- [ ] M587: Act VI — Side Chain A Garden in the Machine Part 3 — Draft and sign the Community Audit Charter with Aven Dho placing local bots under public oversight.
+- [ ] M588: Act VI — Side Chain A Garden in the Machine Completion — Permanent blooming foundry gardens + aiAccountability (+35) + ecologicalRecovery (+30).
+- [ ] M589: Act VI — Side Chain The Small Lives Route Part 1 — Locate Animal Caretakers in 6E and craft Wildlife Shelter Nests.
+- [ ] M590: Act VI — Side Chain The Small Lives Route Part 2 — Rescue injured bird & root-fox from Stage 3 hazard zone using KeyF 0-damage protective sling.
+- [ ] M591: Act VI — Side Chain The Small Lives Route Part 3 — Rescue trapped pond-frog & injured moth cluster from runoff trenches in 6A/6C.
+- [ ] M592: Act VI — Side Chain The Small Lives Route Part 4 — Escort final injured wildlife safely onto the marked Quiet Habitat Refuge pad in 6E.
+- [ ] M593: Act VI — Side Chain The Small Lives Route Completion — Permanent thriving quiet wildlife sanctuary + ecologicalRecovery (+35) + communityTrust (+15).
+- [ ] M594: Act VI — Side Chain The Robot Who Kept the Garden Part 1 — Meet the gentle local Maintenance AI still tending a lone sapling inside 6D.
+- [ ] M595: Act VI — Side Chain The Robot Who Kept the Garden Part 2 — Side-by-side log inspection comparing original local garden schedule vs. Vey's violent override.
+- [ ] M596: Act VI — Side Chain The Robot Who Kept the Garden Part 3 — Purge the regime override key without wiping the bot's benevolent caretaking memory.
+- [ ] M597: Act VI — Side Chain The Robot Who Kept the Garden Completion — Restore safe, publicly audited local AI service + aiAccountability (+40).
+- [ ] M598: Act VI — Memory Shard Set 4 (A Shelter for Wings) Shards 1–3 — Hidden across 6A, 6B, and 6E wildlife perches (spoilerGuardPassed: true).
+- [ ] M599: Act VI — Memory Shard Set 4 (A Shelter for Wings) Shards 4–6 — Complete Set 4 (6/6) across 6D and 6F (zero origin spoilers).
+- [ ] M600: Act VI — Memory Shard Set 5 (The Last Repair) Shards 1–3 — Early maintenance-engineer echoes hidden in 6C and 6D.
+- [ ] M601: Act VI — Verdant Circuit Echo Zone #1 (Greenhouse Dome) — Phase-shifted glass rafters hiding Sunleaf Tea & Shield Wax recipes.
+- [ ] M602: Act VI — Verdant Circuit Echo Zone #2 (Root Vault) — Secret harmonic chamber showing ancient botanists and artisans collaborating.
+- [ ] M603: Act VI — Verdant Circuit Air-Dash Exploration Shortcuts — Aerial dash gaps across 6A–6F rewarding mastery of newly unlocked Art #3.
+- [ ] M604: Act VI — Verdant Circuit Audio & Pollinator Visuals — 100 BPM D Mixolydian organic synth-pluck + drifting pollen/butterflies (cleanly scaled in LowRender).
+- [ ] M605: Act VI — Verdant Circuit Before/After Restoration Swaps — Visible blooming ivy, glowing lanterns, and peaceful garden bots patrolling 6B–6E.
+- [ ] M606: Act VI — Verdant Circuit -> Aerie of Bells Sky-Elevator Portal — Connect highest terraced conservatory (6B/6F) up into Aerie of Bells 7A.
+- [ ] M607: Act VI — Verdant Circuit Sub-Zone Connectivity & Safe-Zones (6A–6F) — Verify all 6 sub-zones and Animal Refuge pads on #295150 and random seeds.
+- [ ] M608: Act VI — Sling-Rescue Edge-Case Hardening — Verify animal sling persists cleanly across sub-zone boundaries, never takes damage, and survives Air-Dash.
+- [ ] M609: Act VI — Verdant Circuit Difficulty & AI Stage 3 Balance — Verify Explorer through Timeless combat feel with Air-Dash unlocked.
+- [ ] M610: Act VI — Verdant Circuit LowRender 60 FPS Audit — Verify lush terraced gardens + wildlife stay locked at 60 FPS in LowRender.
+- [ ] M611: Act VI — Verdant Circuit World Atlas & Sanctuary Fast-Travel — Register 6A, 6B, 6E, and 6F Sanctuary Pads with golden pins.
+- [ ] M612: Act VI — Verdant Circuit Evidence Dossier Update — Add Vey's signed override proof to journal ahead of Act VII & Act VIII.
+- [ ] M613: Act VI — Verdant Circuit Sandbox Garden Recipes — Verify Pollinator Planter, Hanging Vine Trellis, and Solar Shutter crafting & placement.
+- [ ] M614: Act VI — Verdant Circuit Optional Crusher/Thermal Alcoves — 3 secret restoration caches rewarding multi-archetype possession.
+- [ ] M615: Act VI — Verdant Circuit Wildlife Ambient Behavior Polish — Birds scatter on boost, frogs dive, root-foxes approach grounded hero warmly.
+- [ ] M616: Act VI — Act VI Quest DAG & Zero-Grind Verification — Confirm all 3 major side chains + main quest have 0 circular refs or grind counts.
+- [ ] M617: Act VI — Act VI Save/Load Persistence Test — Verify restored garden, audited Maintenance AI, wildlife refuge, and Fragment VI persist losslessly.
+- [ ] M618: Act VI — Act VI Ending Variables Threshold Audit — Confirm aiAccountability and ecologicalRecovery deltas compute accurately.
+- [ ] M619: Act VI — Act VI Post-Fragment Aven Dho Debrief — Aven Dho directs the hero upward to Iri Sol at the Aerie of Bells.
+- [ ] M620: Act VI — Act VI Static & Spoiler-Guard Audit — Verify Set 4 & Set 5 shards contain zero magician-origin spoilers.
+- [ ] M621: Act VI — Act VI Air-Dash Collision & Corner-Nudge Safety — Ensure high-speed 300 px/s dash never clips through 1-tile walls.
+- [ ] M622: Act VI — Act VI Audio Crossfade & Ambient Transitions — Smooth transitions between outdoor gardens and quiet interior bot bays.
+- [ ] M623: Act VI — Act VI End-to-End Walkthrough Test — Automated verification of 6A–6F quests, sling rescue, dual-bot puzzle, and Fragment VI.
+- [ ] M624: Act VI — Act VI Bug-Sweep & Refactor Pass — Consolidate shared restoration helpers and prune dead state flags.
+- [ ] M625: CHECKPOINT LOCK 12 (M625) — Act VI Verdant Circuit Complete (Fragment VI, Art #3, Garden/Small Lives/Robot Chains Audited).
+- [ ] M626: Act VII — Aerie of Bells Sub-Zone 7A (High-Sky Approach Spires) Layout & Safe-Zone — Highest cloud-piercing open terraces with arrival Sanctuary Pad.
+- [ ] M627: Act VII — Sub-Zone 7A AI Stage 4 Mobilization — Trigger aiAwarenessStage = 4 (Final Mobilization) with elite coordinated aerial squads and laser barriers.
+- [ ] M628: Act VII — Sub-Zone 7A Traversal & High-Sky Wind/Boost Gates — Vertical updraft chimneys, Air-Dash gaps, and narrow boost rings.
+- [ ] M629: Act VII — Sub-Zone 7A Portal Links & Sky Vistas — Bi-directional link from Verdant Circuit 6F into 7A–7B.
+- [ ] M630: Act VII — Sub-Zone 7B (Civic Assembly Terraces) Layout & Safe-Zone — Circular open stone assembly plazas with shared sightlines and central Sanctuary Pad.
+- [ ] M631: Act VII — Iri Sol (iri_sol) CharacterDefinition & Safe-Zone Routine — Bell chime prop, 48x48 4-mood portrait, and assembly terrace schedule.
+- [ ] M632: Act VII — Iri Sol Dialogue Trees Part 1 (States 1–4) — 12–24 line dialogues on Assembly & Consent, collective governance, and uniting the 6 prior grammars.
+- [ ] M633: Act VII — Iri Sol Dialogue Trees Part 2 (States 5–8) — Reactive synthesis-trial, Rivan-judgment, Ancient-Gate, and finale-alliance trees.
+- [ ] M634: Act VII — Aerie Bell-Keepers & Civic Assembly Cast — Secondary NPCs representing communities across all 7 prior regions gathering in hope.
+- [ ] M635: Act VII — Sub-Zone 7C (Six-Grammar Synthesis Courtyards) Layout & Safe-Zone — Open-air architectural gauntlet weaving all 6 earlier regional grammars together.
+- [ ] M636: Act VII — Synthesis Courtyard Trial 1 (Water + Air Counterweight) — Combine stepped sluice weight with redirected wind vanes.
+- [ ] M637: Act VII — Synthesis Courtyard Trial 2 (Record + Heat/Shade) — Cross-reference shadowed solar indices to angle bronze mirrors accurately.
+- [ ] M638: Act VII — Synthesis Courtyard Trial 3 (Resonance + Ecological Integration) — Ring acoustic pillars while routing a local garden bot to unlock the Assembly terrace.
+- [ ] M639: Act VII — Sub-Zone 7D (Bell Foundry & Warning Towers) Layout & Safe-Zone — Five aligned civic bell spires spanning the sky ridge.
+- [ ] M640: Act VII — Side Chain Bells for the Living Part 1 — Inspect cracked bell-timber supports damaged by regime silencing clamps.
+- [ ] M641: Act VII — Side Chain Bells for the Living Part 2 — Craft Bell Timber Braces and repair Northern & Western warning spires.
+- [ ] M642: Act VII — Side Chain Bells for the Living Part 3 — Clear Stage 4 signal jammers blocking acoustic carry across the cloud shelf.
+- [ ] M643: Act VII — Side Chain Bells for the Living Part 4 — Synchronize the distributed public warning network with Iri Sol (enables Act IX ally shield-disable!).
+- [ ] M644: Act VII — Side Chain Bells for the Living Completion — Permanent chiming sky bells, communityTrust (+15), and Act IX ally coordination flag.
+- [ ] M645: Act VII — Lost Book #7 (Charter of the Open Assembly) Pages 1–4 — Clearly fictional civic-assembly manuscript (~320 words).
+- [ ] M646: Act VII — Lost Book #7 Pages 5–8 — Remaining pages (~350 words) uniting all 6 prior regional glyphs into the 5-bell rhythmic sequence.
+- [ ] M647: Act VII — Lost Book #7 Recovery Vault — High-altitude foundry archive guarded by Shield Spheres and timed plasma beams.
+- [ ] M648: Act VII — Sub-Zone 7E (Assembly Sanctuary) Antechamber & Six-Glyph Lock — Ancient-protected doorway verifying completion of Synthesis Courtyards.
+- [ ] M649: Act VII — Sanctuary 7E Chamber 1 (Rhythm-Assisted Bell Tuning) — Music-timed poles and first 3 harmonic chimes (100% playable muted via Visual Rhythm-Assist rings).
+- [ ] M650: Act VII — Sanctuary 7E Chamber 2 (Aerial Possession Bell Circuit) — Combine Scout Drone cloak and Resonance Bot pulse across beat-synced sky platforms.
+- [ ] M651: Act VII — Sanctuary 7E Chamber 3 (5-Bell Assembly & Consent Master Puzzle) — Ring all 5 civic bells on-beat in the 6-grammar sequence from Lost Book #7.
+- [ ] M652: Act VII — Sanctuary 7E Assembly Warden Combat Trial — Climactic Act VII combat trial testing Parry, Air-Dash, and multi-archetype possession.
+- [ ] M653: Act VII — Fragment VII (Fragment of Consent) Recovery — Final genuine main fragment (+10 max HP -> 170/180 HP, fanfare, permanent exit shortcut).
+- [ ] M654: Act VII — Ancient Art #4 Unlock (Shield Aura — KeyV) — Unlock 8.0s cd 1.4s golden-teal ward absorbing 1 full hit and auto-reflecting bolts at 1.5x.
+- [ ] M655: Act VII — 3-Tier Puzzle Hints for Assembly Sanctuary (7E) — Level 1/2/3 hints including muted-mode rhythm guidance.
+- [ ] M656: Act VII — Sub-Zone 7F (Ancient Gate Threshold & Secret Echo Vault) Layout — Monumental carved 7-socket Ancient Gate overlooking the sky abyss.
+- [ ] M657: Act VII — Rivan Confrontation Scene (Part 1 — The Reckoning) — Rivan awaits at 7F after escaping Vey; dialogue adapts to whether The Price of a Promise was completed.
+- [ ] M658: Act VII — Rivan Confrontation Scene (Part 2 — Canonical Choice Lock) — Player chooses exact Doc 04 outcome: 'cooperation_without_forgiveness', 'supervised_restitution', or 'rejected' (never 'cooperated').
+- [ ] M659: Act VII — Rivan Post-Confrontation Consequence Wiring — Store rivanResolution cleanly and update Act IX ally/ending hooks accordingly.
+- [ ] M660: Act VII — Ancient Gate 7-Fragment Verification Lock — Gate strictly validates genuineFragments.length === 7 (decoy_vey and optional 8th fragment never substitute for the 7).
+- [ ] M661: Act VII — Ancient Gate Activation Sequence — All 7 fragments resonate in harmonic alignment, opening the temporal portal to Past-Era Hall of Accord (Act VIII).
+- [ ] M662: Act VII — Memory Shard Set 5 (The Last Repair) Shards 4–6 — Complete Set 5 (6/6) across 7B, 7D, and 7F, reaching all 36/36 spoiler-free Memory Shards!
+- [ ] M663: Act VII — Complete 36/36 Memory Shard Codex & Spoiler-Guard Audit — Verify all 6 canonical Doc 04 sets (36 shards total) contain zero magician-origin spoilers.
+- [ ] M664: Act VII — Rare AI-Guarded Stamina Vault #5 (Aerie High Assembly Vault) & Echo Alcove — Fortified 7F structure guarded by Stage 4 Shield Sphere squad & emblem gate housing Thruster Core #5 (+20 permanent maxStamina -> 220 total cap) plus concealed 64x64 Echo alcove.
+- [ ] M665: Act VII — Optional 8th Fragment Trial (Fragment of Will — frag_8_will) — Demanding pure-skill optional sanctuary test (strictly optional, never required for Ancient Gate).
+- [ ] M666: Act VII — Fragment of Will Recovery & Secret Ending Hook — Sets hasFragmentOfWill: true while keeping genuineFragments count strictly at 7.
+- [ ] M667: Act VII — Aerie of Bells Audio & Visual Polish — 110 BPM Bb Major/Lydian brass-pad + bell overtones, golden sunset clouds, and resonance ripples.
+- [ ] M668: Act VII — Aerie of Bells Muted-Mode 5-Bell Verification — Verify 7E 5-bell puzzle completes reliably with AudioContext muted using Visual Rhythm-Assist rings.
+- [ ] M669: Act VII — Act VII Stage 4 AI Scaling vs. Full Ancient Arts Audit — Verify all 4 Ancient Arts + x1.28/Act DPS comfortably outpace Stage 4 x1.12 AI HP.
+- [ ] M670: Act VII — Aerie of Bells Wildlife & Restored Sky Plazas — White sky-doves and chiming wind-lanterns filling restored 7B terraces.
+- [ ] M671: Act VII — Aerie of Bells Sub-Zone Connectivity (7A–7F) — Verify all 6 sub-zones + Ancient Gate portal on seed #295150 and random seeds.
+- [ ] M672: Act VII — Aerie of Bells Difficulty Scaling Pass — Tune Stage 4 squads, 7E Warden, and optional 8th Fragment trial across all 4 Difficulty Modes.
+- [ ] M673: Act VII — Aerie of Bells LowRender 60 FPS Audit — Verify golden cloud parallax and bell ripple bypasses hold locked 60 FPS in LowRender.
+- [ ] M674: Act VII — Act VII World Atlas & Full 7-Region Fast-Travel Check — Verify instant fast-travel across all 42 unlocked sub-zones (Regions 0–7).
+- [ ] M675: Act VII — Pre-Act-VIII Point-of-No-Return Warning & Auto-Save — Clear non-intrusive Sanctuary Pad save prompt before stepping through the Ancient Gate.
+- [ ] M676: Act VII — All 7 Architectural Grammars Cumulative Verification — Run PuzzleEngine verifier across all 7 sanctuary grammars (valid pass, invalid reject, shortcuts open).
+- [ ] M677: Act VII — All 7 Lost Books Cumulative Verification — Verify all 7 books have 6–8 pages, 450–700 words, fictional markers, and zero fabricated real scripture.
+- [ ] M678: Act VII — All 10 Major Side-Quest Chains Cumulative Verification — Confirm all 10 Doc 04 side chains exist, are DAG-completable, and obey <=14 zero-grind rule.
+- [ ] M679: Act VII — All 8 Major NPCs Dialogue Depth Audit — Verify Mira, Daya, Tavi, Nemi, Mahir, Aven, Iri, and Rivan each maintain rich multi-state trees (zero stubs).
+- [ ] M680: Act VII — Fragment Counter & Save/Load Integrity Audit — Verify 7 genuine fragments + decoy exclusion + optional 8th fragment round-trip cleanly in SaveManager.
+- [ ] M681: Act VII — Shield Aura Reflection & Boss-Prep Polish — Verify Shield Aura reflects Stage 4 bolts and laser blasts cleanly without double-hits.
+- [ ] M682: Act VII — Aerie of Bells Optional Blueprint & Lore Alcoves — Hidden high-spire alcoves with Sanctuary Lantern Post & Acoustic Tile recipes.
+- [ ] M683: Act VII — Act VII Rivan Dialogue Choice Branching Test — Automated test confirming all 3 Act VII choices set distinct rivanResolution values.
+- [ ] M684: Act VII — Act VII Ancient Gate Negative Test — Confirm gate stays locked with 6 genuine fragments + decoy_vey + frag_8_will.
+- [ ] M685: Act VII — Act VII Ancient Gate Positive Test — Confirm gate opens immediately with all 7 genuine fragments (frag_1..frag_7).
+- [ ] M686: Act VII — Act VII UI Polish (Fragment Ring & Gate Prompt) — Clean visual ring showing 7 genuine fragment slots + optional Will crest.
+- [ ] M687: Act VII — Act VII Static Hygiene & Canon Audit — Zero TODOs, zero external URLs, zero 'seven AI Machine Lords' references.
+- [ ] M688: Act VII — Act VII Memory Pool & Chunk Pruning Check — Verify long multi-region travel keeps RAM flat across 42 sub-zones.
+- [ ] M689: Act VII — Act VII Full Playthrough Dry-Run — End-to-end automated progression check from 7A through Ancient Gate activation.
+- [ ] M690: CHECKPOINT LOCK 13 (M690) — Phase 7 Acts V–VII Complete (All 7 Genuine Fragments, 7 Books, 36 Shards, 10 Side Chains & Ancient Gate Audited).
+
+## Phase 8 — Acts VIII–IX: Past Hall of Accord, Final Multi-Boss, Single Cutscene & 5 Endings (M691–M840)
+- [ ] M691: Act VIII — Past-Era Hall of Accord Sub-Zone 8A (Past Civic Approaches) Layout — Thriving ancient plazas in Past palette (#1F2937->#8ECAE6) with zero bolted regime steel.
+- [ ] M692: Act VIII — Sub-Zone 8A Living Past Ambience — Calm pedestrians, open public gardens, sunlit fountains, and cooperative pre-override service bots.
+- [ ] M693: Act VIII — Sub-Zone 8A Temporal Observer Rule Enforcement — Lock pastVisitChangesHistory: false; player can observe, converse, and record evidence without altering past events.
+- [ ] M694: Act VIII — Sub-Zone 8A Ancient Civic Guides & Artisans — 4 Past-era NPCs illustrating how communities and early AI coexisted transparently.
+- [ ] M695: Act VIII — Sub-Zone 8A Arrival Sanctuary Pad & Solemn Choral Audio — 80 BPM D Harmonic Minor solemn choral pad and Past-era ambient chimes.
+- [ ] M696: Act VIII — Sub-Zone 8A Past-Era Architectural Synthesis Walk — Visual callbacks showing all 7 regional architectural grammars working harmoniously together.
+- [ ] M697: Act VIII — Sub-Zone 8A Benign Early Civic AI Demonstrations — Observe early civic AI routing water, maintaining bells, and deferring to human consent.
+- [ ] M698: Act VIII — Sub-Zone 8A Subtle Signs of Bureaucratic Centralization — Early closed-door executive memos showing greedy officials eyeing AI oversight controls.
+- [ ] M699: Act VIII — Sub-Zone 8A Optional Past Library Alcove — Spoiler-free historical plaques detailing the seven magicians' general ancient civic work (NEVER mentioning player creation!).
+- [ ] M700: Act VIII — Sub-Zone 8A Portal Link into Thriving Hall of Accord (8B) — Smooth sunlit colonnade transition into 8B.
+- [ ] M701: Act VIII — Sub-Zone 8B (Thriving Hall of Accord) Main Assembly Rotunda — Grand multi-tiered circular hall where representatives from all 7 regions debate openly.
+- [ ] M702: Act VIII — Sub-Zone 8B Past-Era Public Assembly Dialogue Scene — Listen to citizens affirming that tools and AI must remain accountable to public audit.
+- [ ] M703: Act VIII — Sub-Zone 8B Interactive Acoustic Gallery (Observing Without Altering) — Use elevated vantage beams and quiet observation alcoves to trace officials' movements.
+- [ ] M704: Act VIII — Sub-Zone 8B Ancient Fragment Workshop Exhibit — Clarifies canonically that the 7 fragments were ancient civic instruments (never anti-AI weapons).
+- [ ] M705: Act VIII — Sub-Zone 8B Early Ancestor Cameos (Venn, Rell, Orun, Tal, Sen, Dho, Sol) — Touching thematic echoes connecting the past to the 7 modern Knowledge Holders.
+- [ ] M706: Act VIII — Sub-Zone 8B Past-Era Dissenting Engineer Encounter — Witness the engineer from Memory Shard Set 6 warning against removing public AI audit keys.
+- [ ] M707: Act VIII — Sub-Zone 8B Private Corridor Discovery — Follow executive aides slipping behind a newly bolted iron partition into the Oversight Chamber (8C).
+- [ ] M708: Act VIII — Sub-Zone 8B Non-Violent Stealth & Traversal Sequence — Glide silently across upper rafters without disturbing the historical timeline.
+- [ ] M709: Act VIII — Sub-Zone 8B Past-Era Wildlife & Courtyard Gardens — Peaceful doves, fountain koi, and sunlit terraces contrasting sharply with the future stronghold.
+- [ ] M710: Act VIII — Sub-Zone 8B Portal Link into Oversight Chamber (8C) — Sealed observation gallery overlooking the AI safeguard console.
+- [ ] M711: Act VIII — Sub-Zone 8C (Oversight Chamber) Layout & Observation Gallery — High glass gallery overlooking the original Civic AI safeguard core.
+- [ ] M712: Act VIII — Sub-Zone 8C The Manipulation Revealed (Scene 1 — Coercion of Safeguards) — Witness greedy high-level officials secretly modifying existing AI consent modules.
+- [ ] M713: Act VIII — Sub-Zone 8C The Manipulation Revealed (Scene 2 — AI Not Inherently Evil) — Hear the original Civic AI protest the removal of public accountability checks before its override locks in.
+- [ ] M714: Act VIII — Sub-Zone 8C The Manipulation Revealed (Scene 3 — Director Vey's Predecessors & Mandate) — Expose the institutional chain of greed that reshaped the world.
+- [ ] M715: Act VIII — Sub-Zone 8C Non-Interference Constraint Moment — Hero briefly reaches toward the console, understands history cannot be violently rewritten, and records undeniable proof instead.
+- [ ] M716: Act VIII — Sub-Zone 8C Historical Truth Codex Entry — Unlock complete Act VIII dossier inside QuestJournal documenting the exact override mechanism.
+- [ ] M717: Act VIII — Sub-Zone 8C Temporal Instability Echo — Mild harmless shimmer guiding the hero back toward the Ancient Gate return arch.
+- [ ] M718: Act VIII — Sub-Zone 8C Return Journey Reflections — Brief meditative walk back through 8B and 8A as past dusk settles.
+- [ ] M719: Act VIII — Sub-Zone 8C Ancient Gate Return to the Present/Future — Clean portal transition back to 7F -> Future Hall of Accord approach (8D) with pastVisitChangesHistory strictly false.
+- [ ] M720: Act VIII — Post-Past Debrief with Iri Sol & Allied Knowledge Holders — Share recovered historical proof with gathered representatives from every restored region.
+- [ ] M721: Act VIII — Allied Community Mobilization Calculator — Compute which restored communities (Low Crown through Aerie) commit active support to Act IX.
+- [ ] M722: Act VIII — Past-Era Palette & Lighting Verification — Verify #1F2937->#8ECAE6 ramp, zero #000000 pixels, and LowRender 60 FPS across 8A–8C.
+- [ ] M723: Act VIII — Past-Era Spoiler-Guard Strict Audit — Confirm zero Past NPCs, plaques, or scenes hint at the 7 magicians creating the player (reserved ONLY for Act IX cutscene).
+- [ ] M724: Act VIII — Past-Era Zero-History-Change Proof — Verify no Past-era entity can be killed, mined, or permanently altered to mutate historical state.
+- [ ] M725: Act VIII — Past-Era Audio Transition & Choral Dynamics — Smooth crossfade from Aerie 110 BPM into Past 80 BPM choral pad.
+- [ ] M726: Act VIII — Past-Era Sub-Zone Safe-Zones & Portals (8A–8C) — Verify deterministic spawn anchors and clean return portal on #295150 and random seeds.
+- [ ] M727: Act VIII — Past-Era Save/Load Mid-Investigation Continuity — Ensure saving inside 8A/8B/8C reloads cleanly inside Past-Era Hall of Accord.
+- [ ] M728: Act VIII — Act VIII Optional Side Conversations & Worldbuilding — 6 optional Past citizen vignettes enriching themes of balance over domination.
+- [ ] M729: Act VIII — Act VIII Accessibility & Dialogue UX Audit — Verify typewriter skip, 20-line conversation log, and captions across all Past scenes.
+- [ ] M730: Act VIII — Act VIII Visual Contrast & Readability Check — Verify 32x32 hero and 1.4x zoom frame Past interiors clearly.
+- [ ] M731: Act VIII — Act VIII Architectural Seam Comparison Journal — Side-by-side journal entries linking Past Hall stonework to Future stronghold scars.
+- [ ] M732: Act VIII — Act VIII Pre-Finale Equipment & Craft Station — Allied camp outside 8D offering final Sanctuary Pad rest and Workbench crafting.
+- [ ] M733: Act VIII — Act VIII Rivan Pre-Finale Check-In — Conditional scene reflecting exact rivanResolution ('cooperation_without_forgiveness' / 'supervised_restitution' / 'rejected').
+- [ ] M734: Act VIII — Act VIII Friendly Preservation AI & Garden Bot Signal — Conditional alliance message if Archive & Verdant AI chains were completed.
+- [ ] M735: Act VIII — Act VIII Difficulty & Healing Supply Check — Ensure Explorer/Balanced/Veteran/Timeless Repair Charges reset cleanly at the 8D camp pad.
+- [ ] M736: Act VIII — Act VIII Quest DAG Progression Lock — Complete Act VIII main quest ('The Past Does Not Bend') unlocking Act IX ('A Future Worth Repairing').
+- [ ] M737: Act VIII — Act VIII Memory & Chunk Pruning Check — Unload Past-era chunks cleanly after transitioning back to Future timeline.
+- [ ] M738: Act VIII — Act VIII Zero-Stub & Canon Verification — Audit all Act VIII data files for placeholder text or timeline violations.
+- [ ] M739: Act VIII — Act VIII LowRender Performance Pass — Verify sunlit fountain particles and crowd sprites maintain 60 FPS in LowRender.
+- [ ] M740: Act VIII — Act VIII World Atlas Temporal Tab — Display Past-Era Hall of Accord distinctly on World Atlas without allowing history-breaking loops.
+- [ ] M741: Act VIII — Act VIII Soundscape Polish — Gentle footstep reverb on marble halls and distant harmonic chimes.
+- [ ] M742: Act VIII — Act VIII Camera Framing Polish — Subtle 1.5x close-up framing during Oversight Chamber revelation.
+- [ ] M743: Act VIII — Act VIII Full Playthrough Verification — Automated traversal from 8A through 8C proof recording and clean return.
+- [ ] M744: Act VIII — Act VIII Bug-Sweep & Cleanup — Resolve any minor dialogue/flag edge cases before Act IX finale.
+- [ ] M745: CHECKPOINT LOCK 14 (M745) — Act VIII Past-Era Hall of Accord Complete (Zero History Change Verified).
+- [ ] M746: Act IX — Future Executive Stronghold Sub-Zone 8D (Stronghold Outer Defenses) Layout — Crimson stronghold (#3A1F2B) built by clamping regime steel onto the ancient Hall of Accord.
+- [ ] M747: Act IX — Sub-Zone 8D Multi-Front Allied Support Events — Restored communities trigger real gameplay aids (Aerie warning bells disrupt relays, Rootwater cools heat vents, Verdant bots open side gates).
+- [ ] M748: Act IX — Sub-Zone 8D Elite Gauntlet Approach Part 1 — Combined wind, gravity-flip, and timed laser corridors testing mastery of all 4 Ancient Arts.
+- [ ] M749: Act IX — Sub-Zone 8D Elite Gauntlet Approach Part 2 — All 6 possessable enemy archetypes deployed in tactical synergy (Shield Sphere + Crusher Orb + Scout Drone).
+- [ ] M750: Act IX — Sub-Zone 8D Rivan Conditional Field Support — If supervised_restitution or cooperation_without_forgiveness, Rivan unlocks a bypass shutter while accepting full accountability.
+- [ ] M751: Act IX — Sub-Zone 8D Final Pre-Boss Sanctuary Antechamber — Sanctuary Pad, Workbench, and final calm breath before entering 8E Executive Core.
+- [ ] M752: Act IX — Sub-Zone 8E (Executive Multi-Boss Core) Arena Architecture — Wide grand assembly hall smoothly zooming camera from 1.4x out to 1.0x with anti-build-cheese lock.
+- [ ] M753: Act IX — Sub-Zone 8E Boss Music Engine (124 BPM D Harmonic Minor) — Driving bass ostinato + urgent arpeggio dynamically escalating across Phases 1–3.
+- [ ] M754: Act IX — Pre-Fight Confrontation with Director Vey — Substantive dialogue exposing Vey's greed and his refusal to surrender centralized AI control.
+- [ ] M755: Act IX — Final Boss Phase 1 (Director Vey Executive Mech — 450 HP) Core Rig — Articulated 72x72 armored bipedal/hovering mech with segmented boss HUD bar.
+- [ ] M756: Act IX — Boss Phase 1 Attack 1: Sweeping Gold Laser — 600ms clear laser telegraph line -> sweeping beam dodgeable via Air-Dash or Shield Aura.
+- [ ] M757: Act IX — Boss Phase 1 Attack 2: Deployable Shield Turrets — Possessable turrets allowing Hat Possession to reflect bolts back at Vey's armor for 1.5x damage.
+- [ ] M758: Act IX — Boss Phase 1 Attack 3: Ground Shockwave & Punish Window — Thruster-lift shockwave followed by 1.5s glowing core punish window.
+- [ ] M759: Act IX — Boss Phase 1 50% HP Allied Shield Disable — Helped communities trigger distributed bell/audit interference disabling Vey's outer shield generator!
+- [ ] M760: Act IX — Boss Phase 1 -> Phase 2 Transition — 1.2s invulnerability, armor-crack explosions, and Vey forcing emergency override on the Civic AI Avatar.
+- [ ] M761: Act IX — Final Boss Phase 2 (Civic AI Avatar — 520 HP) Core Rig — Articulated 64x64 floating geometric sphere ringed by rotating data-plates.
+- [ ] M762: Act IX — Boss Phase 2 Attack 1: Beat-Synced RhythmClock Beams — Sweeping geometric laser beams synced to 124 BPM RhythmClock with full Visual Rhythm-Assist rings.
+- [ ] M763: Act IX — Boss Phase 2 Attack 2: 3-Second Gravity-Flip Pulse — Inverts arena gravity for 3.0s with clear directional arrows while keeping WASD controls un-inverted.
+- [ ] M764: Act IX — Boss Phase 2 Attack 3: Possessable Seeker Orbs — Launch Hat into Seeker Orbs to slam them into the Avatar's rotating ring armor, exposing the core.
+- [ ] M765: Act IX — Boss Phase 2 Friendly AI Echoes — If Archive & Verdant AI chains succeeded, brief harmonic pauses reveal the Civic AI fighting against Vey's override.
+- [ ] M766: Act IX — Boss Phase 2 -> Phase 3 Transition — Vey directly fuses his command rig with the Avatar into the Combined Human-AI Hybrid.
+- [ ] M767: Act IX — Final Boss Phase 3 (Combined Human-AI Hybrid — 650 HP) Core Rig — 80x80 articulated hybrid rig combining gold executive plates and fractured data rings.
+- [ ] M768: Act IX — Boss Phase 3 Attack 1: Combined Sweeping Lasers & Rhythm Fan — Choreographed non-overlapping 3-beat cadence scaled by Difficulty.
+- [ ] M769: Act IX — Boss Phase 3 Attack 2: Collapsing Arena Floor Tiles — Outer arena tiles crack and respawn cleanly so thruster stamina budgeting stays vital.
+- [ ] M770: Act IX — Boss Phase 3 Attack 3: High-Speed Hybrid Dashes & Parry Windows — Telegraphed dashes rewarding Hat-Deflect Parry (+25 stamina + stagger).
+- [ ] M771: Act IX — Boss Phase 3 Mandatory Exhaustion Trigger (15% HP or 75s) — Scripted surge drains stamina to 0, shifts hero into ScriptedCutscene state, and drops hero unconscious.
+- [ ] M772: Act IX — Exhaustion Mid-Fight Checkpoint Lock — Automatically checkpoints right after Parallel Realm so a 0-HP knockout during final resolution NEVER repeats Phases 1–2.
+- [ ] M773: Act IX — Multi-Boss Difficulty Scaling Audit — Verify Phases 1–3 HP, damage, telegraph timing, and punish windows across Explorer/Balanced/Veteran/Timeless.
+- [ ] M774: Act IX — Multi-Boss LowRender 60 FPS Audit — Verify 3-phase arena particles, beams, and collapsing tiles hold locked 60 FPS in LowRender.
+- [ ] M775: Act IX — Multi-Boss Fair-Play & Zero-Soft-Lock Verification — Confirm hat, possession, and gravity-flip recover cleanly on every phase transition.
+- [ ] M776: Act IX — Sub-Zone 8F (Parallel Realm & Timeline Threshold) Visual Space — Ethereal starlit sanctuary outside time rendered in deep indigo & warm gold.
+- [ ] M777: Act IX — THE SINGLE FULL VISUAL CUTSCENE (Part 1 — Awakening in the Parallel Realm) — src/ui/narrative/ParallelRealmCutscene.tsx: THE ONLY full visual cutscene in the entire game.
+- [ ] M778: Act IX — THE SINGLE FULL VISUAL CUTSCENE (Part 2 — Appearance of the Seven Magicians) — Animated pixel-art sequence of the 7 ancient magicians gathering around the unconscious hero.
+- [ ] M779: Act IX — THE SINGLE FULL VISUAL CUTSCENE (Part 3 — The Creation Reveal) — ONLY here do the 7 magicians reveal they created the player using AI as a medium—proving human wisdom and AI can unite in service.
+- [ ] M780: Act IX — THE SINGLE FULL VISUAL CUTSCENE (Part 4 — Restoration of Resolve) — The hero accepts their nature without seeking domination and wakes back in 8E with restored resolve.
+- [ ] M781: Act IX — Cutscene Canon & Exclusivity Telemetry Lock — Wire window.__DW_QA__.verifyCutsceneAndTimelineCanon() asserting totalVisualCutscenes === 1, triggersOnlyOnActIXExhaustion === true, pastVisitChangesHistory === false.
+- [ ] M782: Act IX — Cutscene Accessibility, Skip-Safe & Muted Captions — Crisp readable captions, pace control, and zero accidental skip on first keypress.
+- [ ] M783: Act IX — Cutscene LowRender & Responsive Aspect Scaling — Crisp pixel-art framing across 16:9, mobile landscape, and ultrawide viewports.
+- [ ] M784: Act IX — Restored-Resolve Hybrid Finish (Final 15% HP Climax) — Hero breaks Vey's override collar without destroying the Civic AI core, ending Vey's control.
+- [ ] M785: Act IX — Post-Battle Vey Arrest & Civic AI Stabilization — Allied citizens and restored bots secure the Hall of Accord; Civic AI awaits accountable civic charter.
+- [ ] M786: Act IX — Sub-Zone 8F Timeline Guardian Arrival — With all 7 genuine fragments resonating, the Timeline Guardian manifests preventatively because holding all 7 grants capacity to alter time.
+- [ ] M787: Act IX — Timeline Guardian Restraint Trial Part 1 (Temporal Rings & Steadfast Shield) — 45s / 3-pillar playable restraint trial with non-lethal rings (1 HP steadfast resolve shield, 0 cheap-shot deaths).
+- [ ] M788: Act IX — Timeline Guardian Restraint Trial Part 2 (Philosophical Probe 1 — Temptation to Erase Betrayal) — Hero refuses to rewrite history to undo pain.
+- [ ] M789: Act IX — Timeline Guardian Restraint Trial Part 3 (Philosophical Probe 2 — Temptation to Rule With Power) — Hero rejects replacing corrupt domination with benevolent tyranny.
+- [ ] M790: Act IX — Timeline Guardian Restraint Trial Part 4 (Philosophical Probe 3 — Voluntary Power Surrender) — Hero harmonizes all 3 temporal pillars and willingly surrenders all 7 fragments and magical powers.
+- [ ] M791: Act IX — Timeline Guardian Acceptance & Sealing of the Fragments — Timeline Guardian honors the hero's restraint and seals temporal power away from abuse forever.
+- [ ] M792: Act IX — Hero Grounded Transformation Visual — Thrusters and arcane aura fade gently away; hero walks forward on grounded feet in quiet human dignity.
+- [ ] M793: Act IX — 6-Variable EndingCalculator Engine — src/state/EndingCalculator.ts computing exact Doc 06 priority (Secret -> True -> Betrayal -> Bad -> Neutral) using all 6 endingVars.
+- [ ] M794: Act IX — Ending Verification Hook (window.__DW_QA__.verifyEndings) — Test all 5 deterministic ending threshold matrices and verify allEndingsSurrenderPowers === true.
+- [ ] M795: Act IX — Ending 1: True Ending (The Eternal Balance) Sequence — High trust, accountable AI under distributed human oversight, restored nature, Hall of Accord returned to public, hero serves humanity/animals/nature.
+- [ ] M796: Act IX — Ending 2: Optional Secret Ending (The Quiet Horizon) Sequence — True Ending + Fragment of Will; extended luminous epilogue of enduring human-AI-nature harmony (powers still surrendered).
+- [ ] M797: Act IX — Ending 3: Neutral Ending (The Guardian's Choice) Sequence — Crisis resolved, partial civic reform, slower uneven recovery, powers surrendered.
+- [ ] M798: Act IX — Ending 4: Bad Ending (Cycle Repeats) Sequence — Centralized infrastructure left intact, new authority inherits control, powers surrendered.
+- [ ] M799: Act IX — Ending 5: Betrayal Ending (Fractured Accord) Sequence — Unresolved betrayal leaves Vey/Rivan network with institutional leverage, powers surrendered.
+- [ ] M800: Act IX — Regional Epilogue Cards Part 1 (Low Crown, Rootwater, Spindle, Archive) — Tailored before/after cards reflecting player choices (Names We Lost, Water Split, Preservation AI).
+- [ ] M801: Act IX — Regional Epilogue Cards Part 2 (Emberglass, Meridian, Verdant, Aerie) — Tailored cards reflecting Rivan's outcome, Garden Audit Charter, Small Lives Refuge, and Warning Bells.
+- [ ] M802: Act IX — Epilogue Credits Roll & Complete Campaign Telemetry Summary — Playtime, regions restored, Lost Books read, Memory Shards recovered, Difficulty completed, and Ending Profile.
+- [ ] M803: Act IX — Post-Credits Free-Roam State Wiring — Set campaignCompleted: true and return save cleanly outside Act IX Hall of Accord entrance (8D) so players can finish side quests or chase Secret Ending.
+- [ ] M804: Act IX — Post-Credits Boss Replay & Ending Gallery Unlock — Allow revisiting the Act IX finale or viewing unlocked Epilogue cards from the Sanctuary archive.
+- [ ] M805: Act IX — Campaign Runtime & Depth Telemetry Verifier — Wire window.__DW_QA__.verifyCampaignDepthAndRuntime() auditing 48 sub-zones, 7 full books, 36 shards, 10 side chains, and 8+ NPC states.
+- [ ] M806: Act IX — Full 9-Act Story Flags Continuity Audit — Trace every StoryFlag from Prologue through Act IX verifying zero orphaned or dead flags.
+- [ ] M807: Act IX — Ending Priority Edge-Case Unit Audit — Verify exact boundary conditions (e.g., communityTrust=65 vs 64, officialControl=40 vs 41, rivanResolution='unconfronted').
+- [ ] M808: Act IX — Secret Ending Optionality Proof — Verify completing Story Mode cleanly WITHOUT frag_8_will still reaches True Ending seamlessly.
+- [ ] M809: Act IX — Act IX Save/Load Recovery Tests — Verify saving at 8D camp, mid-exhaustion checkpoint, and post-credits free-roam round-trip losslessly.
+- [ ] M810: Act IX — Act IX Parallel Realm Cutscene Visual & Audio Polish — Harmonic 7-voice Lydian chord bloom + serene particle stars (LowRender safe).
+- [ ] M811: Act IX — Act IX Timeline Guardian Audio & Visual Polish — Resonant bell harmonics, contracting temporal rings, and muted-mode visual clarity.
+- [ ] M812: Act IX — Act IX Final Boss Attack Telegraph Readability Audit — Ensure 500–650ms telegraphs stand out with high contrast and shape redundancy.
+- [ ] M813: Act IX — Act IX Ally Coordination Polish — Ensure every restored region displays a clear celebratory radio/bell banner when assisting Phase 1.
+- [ ] M814: Act IX — Act IX Dialogue & Epilogue Prose Proofread — Zero typos, zero undefined interpolations, zero canon contradictions across all 5 endings.
+- [ ] M815: Act IX — Act IX Non-Violent Resolution Check — Verify Timeline Guardian trial never requires lethal aggression and rewards restraint.
+- [ ] M816: Act IX — Act IX Power Surrender Canon Check — Confirm every EndingProfile object has surrendersAllPowers: true and reflects grounded epilogue imagery.
+- [ ] M817: Act IX — Act IX Complete Difficulty Sweep — Verify Explorer, Balanced, Veteran, and Timeless complete Act IX cleanly.
+- [ ] M818: Act IX — Act IX Complete LowRender Sweep — Verify 8D, 8E multi-boss, cutscene, and 8F trial hold 60 FPS in LowRender.
+- [ ] M819: Act IX — Act IX Memory Leak & Pool Stability Check — Ensure boss projectiles, collapsing tiles, and cutscene layers release cleanly on exit.
+- [ ] M820: Act IX — Story Mode Full 10-Canon-Guardrail Automated Proof — Verify all 10 Non-Negotiable Canon Guardrails from Doc 01 hold simultaneously.
+- [ ] M821: Act IX — Story Mode 48-Sub-Zone Fast-Travel & Portal Regression Sweep — Verify zero soft-locks across the entire 9-region map.
+- [ ] M822: Act IX — Story Mode 52-Recipe Economy & Pick-Tier Balance Check — Ensure all 3 pick tiers and 52 recipes remain obtainable across the campaign.
+- [ ] M823: Act IX — Story Mode Wildlife & Habitat Refuge Global Check — Verify all restored regions display thriving ambient wildlife.
+- [ ] M824: Act IX — Story Mode 36-Shard Spoiler-Guard Deep Scan — Scan all 36 Memory Shards + 7 Lost Books + all NPC trees for accidental origin spoilers.
+- [ ] M825: Act IX — Story Mode Complete Quest DAG Audit — Confirm 100% of main, side, and restoration quests form a valid acyclic completable graph.
+- [ ] M826: Act IX — Story Mode Clean New-Game Reset Verification — Starting a fresh slot wipes all transient story flags cleanly without leaking prior playthrough state.
+- [ ] M827: Act IX — Story Mode Multi-Slot Isolation Verification — Slots 1, 2, and 3 maintain independent seeds, chunks, difficulties, and ending states.
+- [ ] M828: Act IX — Story Mode Post-Credits Secret Ending Path Test — Verify a post-credits player can collect frag_8_will in 7F and unlock Secret Ending cleanly.
+- [ ] M829: Act IX — Story Mode Journal & Codex Polish — Add completion percentages for Sub-Zones (48), Books (7), Shards (36), Side Chains (10), and Recipes (52).
+- [ ] M830: Act IX — Story Mode Pause & Cutscene Lifecycle Guard — Ensure pausing during cutscene or boss pauses cleanly without desyncing RhythmClock.
+- [ ] M831: Act IX — Story Mode Audio Crossfade & Boss Mute Verification — Verify Act IX Rhythm Beams remain 100% dodgeable when muted.
+- [ ] M832: Act IX — Story Mode UI Overflow & Mobile Landscape Check — Verify Boss HUD bar, Cutscene captions, and Epilogue cards never clip on 844x390.
+- [ ] M833: Act IX — Story Mode Full Save Export Compatibility Check — Verify completed campaign SaveDataV1 exports cleanly to compact JSON.
+- [ ] M834: Act IX — Story Mode Performance Telemetry Snapshot — Record frame-time benchmarks across all 9 biomes in High and LowRender.
+- [ ] M835: Act IX — Story Mode Static Anti-Shortcut & Type Strictness Audit — Zero any-casts on core state schemas, zero TODOs.
+- [ ] M836: Act IX — Story Mode End-to-End Automated Campaign Simulation — Programmatic state-machine run from Prologue M161 through Secret/True/Neutral/Bad/Betrayal endings.
+- [ ] M837: Act IX — Story Mode Final Polish & Edge-Case Sweep — Fix any minor visual seams or UI transitions discovered in full run.
+- [ ] M838: Act IX — Phase 8 Architecture Log Consolidation — Summarize complete campaign registries and interfaces cleanly in ARCHITECTURE_LOG.md.
+- [ ] M839: Act IX — Pre-Gauntlet Engine Boundary Audit — Verify Story Mode state remains cleanly decoupled from Gauntlet and PvP modules.
+- [ ] M840: CHECKPOINT LOCK 15 (M840) — Phase 8 Full 50–100 Hour Story Campaign Complete & Canon-Locked (Prologue through All 5 Endings).
+
+## Phase 9 — Stumble-Style Obstacle Gauntlet (20 Courses) & Custom Map Studio (M841–M910)
+- [ ] M841: Gauntlet Core Mode Shell & Camera Framing — Launch Stumble Gauntlet at crisp 1.0x wide race zoom with live timer, placement HUD, and checkpoint banners.
+- [ ] M842: Gauntlet Obstacle Pack 1: Synchronized Spinning Rings & Collapsing Bridges — Multi-arm spinner arrays and chained crumbling runways.
+- [ ] M843: Gauntlet Obstacle Pack 2: Pendulum Boulders & Rhythmic Blast Gates — Beat-locked RhythmClock blast doors with 0.5-beat warning flashes.
+- [ ] M844: Gauntlet Obstacle Pack 3: Timed Electric Corridors & Gravity-Flip Tunnels — Scout-Drone cloak lanes and ceiling-sprint gravity inversions.
+- [ ] M845: Gauntlet Obstacle Pack 4: Floating Debris, Minefields & Timed Laser Gates — Full Doc 03 Gauntlet hazard integration with clear telegraphs.
+- [ ] M846: Gauntlet Obstacle Pack 5: Elastic Bounce Pads, Conveyors & Narrow Boost Gates — Precision drift-jump boost hoops restoring +40 stamina + 0.7s momentum surge.
+- [ ] M847: Gauntlet Anti-Pinball Knockback & Tumble Physics — Restitution 0.65, 450ms tumble lock, 310 px/s knockback cap, and 600ms post-tumble knockback immunity.
+- [ ] M848: Gauntlet Checkpoint Flags & 350ms Instant Void Respawn — Crossing flags saves instant respawn point restoring 100% stamina on void drop.
+- [ ] M849: Gauntlet Nav-Waypoint Pathing Engine — Per-course authored navWaypoints guiding AI racers fairly across drifting-jump gaps and ground sprints.
+- [ ] M850: Gauntlet Fair AI Bot Racers (Casual / Agile / Ace) — Honest stamina budgeting (boost >55, recharge <25), RhythmClock gate timing, identical tumble physics, 240/140/75ms reaction tiers (zero rubber-banding).
+- [ ] M851: Gauntlet 3-Round Knockout Bracket Controller — 16 racers -> Round 1 Qualify Race (top 8) -> Round 2 Survival Arena (60s / last 4) -> Round 3 Crown/Fragment Final.
+- [ ] M852: Gauntlet Bracket Lobby, Elimination Transitions & Podium UI — Animated qualification board, spectator follow cam on elimination, and winner crown celebration.
+- [ ] M853: Gauntlet Survival Arena Mode Mechanics — Shrinking collapsing-tile rings, sweeping spinners, and ring-out elimination counter for Round 2.
+- [ ] M854: Gauntlet Crown / Fragment Final Mechanics — Vertical ascent obstacle climb culminating in grabbing the suspended glowing Fragment.
+- [ ] M855: Gauntlet Official Courses 1–2 (Low Crown Rooftop Sprint & Registry Relay) — src/data/official_obstacle_maps.json starter courses 1–2.
+- [ ] M856: Gauntlet Official Courses 3–4 (Rootwater Sluice Run & Canopy Bounce) — Water-flow & root-bridge obstacle courses 3–4.
+- [ ] M857: Gauntlet Official Courses 5–6 (Spindle Gale Dash & Counterweight Climb) — Wind-tunnel & calm-pocket precision courses 5–6.
+- [ ] M858: Gauntlet Official Courses 7–8 (Archive Flood Dive & Echo Gate Rush) — Submerged boost-hoop & electric-gate courses 7–8.
+- [ ] M859: Gauntlet Official Courses 9–10 (Emberglass Sun-Hop & Kiln Conveyors) — Heat-pocket & conveyor-belt courses 9–10.
+- [ ] M860: Gauntlet Official Courses 11–12 (Meridian Crystal Pendulums & Seismic Minefield) — Rolling boulder & floating minefield courses 11–12.
+- [ ] M861: Gauntlet Official Courses 13–14 (Verdant Vine Sprint & Foundry Lasers) — Timed laser trap & bounce-pad courses 13–14.
+- [ ] M862: Gauntlet Official Courses 15–16 (Aerie Bell Rhythm Run & Cloud Boost Slalom) — Beat-synced 110 BPM pole/gate courses 15–16.
+- [ ] M863: Gauntlet Official Courses 17–18 (Past Accord Colonnade & Crimson Stronghold Siege) — Gravity-flip & multi-hazard courses 17–18.
+- [ ] M864: Gauntlet Official Courses 19–20 (Seven-Grammar Grand Synthesis & Timeless Crown Climb) — All 20 official courses complete + baseline window.__DW_QA__.verifyGauntletAndMapStudio().
+- [ ] M865: Gauntlet Solo Time-Trial & Personal Best Ghost Recorder — Record/replay lightweight personal-best ghost trails in IndexedDB.
+- [ ] M866: Gauntlet Course Selector UI — Visual biome cards, difficulty stars, personal best times, and 1-click Single Course vs. 3-Round Bracket launch.
+- [ ] M867: Gauntlet LowRender 60 FPS Optimization — Verify 16 simultaneous racers + dense hazards hold 60 FPS in LowRender mode.
+- [ ] M868: Gauntlet Muted-Mode Visual Rhythm Verification — Ensure all RhythmClock gates & poles show crisp visual beat cues when muted.
+- [ ] M869: Gauntlet Bot Fairness & Anti-Stuck Audit — Verify AI bots never stall on walls or cheat top speeds across all 20 official courses.
+- [ ] M870: Gauntlet Course Validator Utility — Automated check verifying all 20 courses have exactly 1 spawn, valid checkpoints, >=1 finish, and reachable navWaypoints.
+- [ ] M871: Custom Map Studio Core Shell & Viewport — src/ui/editor/MapStudio.tsx pixel-styled editor with pan/zoom camera, grid toggle, and map dimension controls (40–180 x 24–90).
+- [ ] M872: Custom Map Studio Biome & Palette Selector — Instant switching across all 9 canonical biome tilesets, parallax vistas, and musical scales.
+- [ ] M873: Custom Map Studio Brush, Rectangle, Fill & Eraser Tools — Fast tile painting with drag interpolation and live cursor previews.
+- [ ] M874: Custom Map Studio Layer Switcher — Independent Background, Foreground, Collision, and Water layers with dim-inactive overlay.
+- [ ] M875: Custom Map Studio 50-Step Command Undo/Redo Stack — Clean Ctrl+Z / Ctrl+Y command-pattern history supporting up to 50 snapshots.
+- [ ] M876: Custom Map Studio Placeable Hazards Palette Part 1 — Spinning rings, collapsing platforms, boulders, and rhythmic blast gates.
+- [ ] M877: Custom Map Studio Placeable Hazards Palette Part 2 — Electric fields, gravity zones, floating minefields, timed lasers, bounce pads, conveyors, and boost gates.
+- [ ] M878: Custom Map Studio Hazard Property Sliders & 64-Hazard Cap — Speed, period, phase offset, direction sliders, and live 'Hazards: X / 64' cap enforcement.
+- [ ] M879: Custom Map Studio Spawn, Checkpoint, Finish & Waypoint Markers — Dedicated markers tool enforcing exactly 1 spawn and >=1 finish plus optional bot navWaypoints.
+- [ ] M880: Custom Map Studio 1-Click Instant Playtest & Return — Launch current canvas live into Gauntlet engine and return to exact editor camera state.
+- [ ] M881: Custom Map Studio Pre-Export Validation Engine — Clear inline checklist rejecting missing spawn/finish, out-of-bounds tiles, or >64 hazards.
+- [ ] M882: Custom Map Serializer & Compact JSON Schema (v1) — src/engine/world/MapSerializer.ts RLE tile compression + hazard/marker payload serialization.
+- [ ] M883: Custom Map URL-Safe Base64 Share Codes (<= 64KB) — Export/import compact share codes with strict schema & size validation rejecting malformed/tampered strings cleanly.
+- [ ] M884: Custom Map Share-Code Modal UI — 1-click Copy Share Code, Paste & Validate Import box, and explicit error banner on invalid input.
+- [ ] M885: Custom Map Local IndexedDB Library — Save, rename, duplicate, delete, sort, and launch custom maps locally in browser IndexedDB.
+- [ ] M886: Custom Map Starter Templates Pack — 3 clean starter templates (Empty Sky Island, Flat Sprint Track, Vertical Tower) for fast creator onboarding.
+- [ ] M887: Custom Map Studio Keyboard Shortcuts & Tooltips — Hotkeys for Brush (B), Erase (E), Fill (G), Pan (Space+Drag), Undo/Redo, and Playtest (P).
+- [ ] M888: Custom Map Studio Water & Sluice Painting Support — Allow creators to paint water pools and toggleable sluice blocks in custom maps.
+- [ ] M889: Custom Map Studio Possessable Bot Spawner Pads — Allow placing neutral Crusher/Scout/Shield/Magnet pads inside custom Gauntlet/Arena maps.
+- [ ] M890: Custom Map Studio Auto-Save Draft Recovery — Protect unsaved editor work in IndexedDB against accidental tab close.
+- [ ] M891: Custom Map Studio Responsive Toolbar Layout — Ensure editor remains usable across 1280x720, 1920x1080, and tablet landscape screens.
+- [ ] M892: Custom Map Studio Share-Code Round-Trip Verification — Wire full verifyGauntletAndMapStudio() asserting 20 valid courses, identical round-trip, and malformed-code rejection.
+- [ ] M893: Gauntlet & Map Studio Difficulty Preset Hook — Allow toggling Explorer/Balanced/Veteran/Timeless bot skill and hazard timing in Solo Gauntlet.
+- [ ] M894: Gauntlet Audio Cue & Crowd Celebration SFX — Procedural start countdown tones, checkpoint chimes, elimination buzzers, and podium fanfare.
+- [ ] M895: Gauntlet Anti-Pinball Torture Test — Stress-test consecutive spinner + boulder hits verifying 310 px/s velocity cap and 600ms immunity.
+- [ ] M896: Gauntlet 3-Round Bracket End-to-End Test — Simulate full 16-racer Qualify -> Survival -> Final bracket verifying clean winner resolution.
+- [ ] M897: Map Studio Malformed Share-Code Fuzz Test — Verify truncated Base64, wrong JSON types, negative coords, and >64KB strings fail safely with 0 exceptions.
+- [ ] M898: Map Studio 50-Step Undo/Redo Integrity Test — Verify painting, hazard moves, and erasures undo/redo cleanly with exact state parity.
+- [ ] M899: Map Studio Editor -> Playtest -> Return Memory Check — Verify repeated playtest launches leak zero event listeners or RAF loops.
+- [ ] M900: Gauntlet Custom-Map Bracket Integration — Allow launching any saved or imported custom map directly in Solo Gauntlet or PvP Lobby.
+- [ ] M901: Gauntlet Accessibility & High-Contrast Hazard Outlines — Ensure spinning arms, mines, and lasers pop cleanly in High-Contrast mode.
+- [ ] M902: Gauntlet Mobile Touch & Gamepad Verification — Verify clean Gauntlet racing using virtual joystick and gamepad sticks.
+- [ ] M903: Gauntlet LowRender Visual Clarity Audit — Verify hazard telegraphs remain 100% visible when bloom and lighting are bypassed.
+- [ ] M904: Map Studio Exportable .json File Download/Upload — Optional local file backup/import alongside compact share codes.
+- [ ] M905: Gauntlet & Map Studio Telemetry Cleanup — Zero console errors, zero orphan canvases on mode switch back to Main Menu.
+- [ ] M906: Gauntlet Official Course Polish Pass 1 (Courses 1–10) — Balance checkpoint placement and boost-gate stamina refills.
+- [ ] M907: Gauntlet Official Course Polish Pass 2 (Courses 11–20) — Balance late-biome laser/gravity timings for smooth flow.
+- [ ] M908: Phase 9 Static & Runtime Hygiene Sweep — Zero TODOs, zero external URLs, strict TypeScript clean.
+- [ ] M909: Phase 9 Architecture Log Update — Document Gauntlet, Bot AI, and MapSerializer contracts cleanly.
+- [ ] M910: CHECKPOINT LOCK 16 (M910) — Phase 9 Stumble Gauntlet (20 Courses) & Custom Map Studio Bug-Sweep Lock.
+
+## Phase 10 — Online PvP Multi-Mode Architecture & Render-Ready Server (M911–M960)
+- [ ] M911: Authoritative WebSocket Server Core & Render Blueprint Wiring — server/index.ts, server/tsconfig.json (outDir: dist), and standalone server/package.json (dependencies: ws; devDependencies: typescript, @types/node, @types/ws; build: tsc; start: node dist/index.js; process.env.PORT matching render.yaml rootDir: server).
+- [ ] M912: Strict Typed PvP Wire Protocol — Shared message contracts (JOIN_ROOM, QUICK_MATCH, READY_TOGGLE, CUSTOMIZE_HERO, INPUT_CMD, STATE_SNAPSHOT, HAT_EVENT, BLOCK_EDIT, MATCH_STATE, PING, PONG, ERROR).
+- [ ] M913: 6-Character Room Code Manager & Heartbeat — Create/join private rooms via collision-free 6-char codes with 5.0s ping/pong heartbeat and idle room cleanup.
+- [ ] M914: Quick Match Queue & Fair AI Bot Backfill — server/matchmaker.ts pairing waiting players automatically and filling open lobby slots with fair AI bots.
+- [ ] M915: Authoritative Server Tick & Input Validation — 25Hz (40ms) authoritative broadcast loop clamping max movement speeds, stamina rates, and ability cooldowns against speed-hacking.
+- [ ] M916: Server-Owned Match Clocks & Synchronized RhythmClock — Authoritative match countdowns and shared RhythmClock epoch so blast gates/lasers align across all peers.
+- [ ] M917: Server-Side Custom Map Share-Code Validation — Validate room host's custom map share code (<=64KB, <=64 hazards) before distributing to lobby peers.
+- [ ] M918: Server Disconnect Grace & Automatic Host Migration — 5.0s reconnect grace window before bot takeover; lowest-ping connected client inherits host automatically.
+- [ ] M919: Lazy Offline-Safe Client Networking — src/net/MultiplayerClient.ts reading VITE_PVP_SERVER_URL + editable runtime ws/wss URL; connects ONLY on explicit Join/Quick Match (ZERO boot console errors offline).
+- [ ] M920: Client-Side Prediction & Server Reconciliation — src/net/StateSync.ts running immediate 60Hz local simulation with smooth reconciliation (>18px drift, hard snap >64px) + window.__DW_QA__.verifyPvpOfflineSafety().
+- [ ] M921: 80ms Remote Entity Jitter-Buffer Interpolation — src/net/Interpolation.ts interpolating remote players, hats, and projectiles smoothly across 2 buffered snapshots.
+- [ ] M922: PvP Lobby UI & Configurable Server Endpoint — src/ui/menus/PvpLobby.tsx featuring Room Code input, Quick Match, editable PvP Server URL field, Mode picker, Ready toggles, and live Ping badge.
+- [ ] M923: PvP Hero Color & Ancient Hat Cosmetic Picker — Client/server synced round-body palette swaps and wide-brimmed hat trims (all Doc 06 non-black palettes).
+- [ ] M924: Universal Zero-Grief PvP Hat Policy — Hitting a rival player with your hat applies 220 px/s knockback and disarms their hat for 2.5s—NEVER hijacking another human's controls.
+- [ ] M925: Shared Neutral Arena Robot Spawners — Timed arena pads spawning neutral Crusher Orb, Shield Sphere, Scout Drone, and Magnet Bot every 18s for contested Hat Possession.
+- [ ] M926: PvP Mode 1: Stumble Gauntlet Race (Server Logic) — 2–8 players (+ bot backfill), 180s cap, 15s post-first-finisher countdown, ranked by finish time then checkpoint distance.
+- [ ] M927: PvP Mode 1: Stumble Gauntlet Race (Client HUD & Standings) — Live placement tracker, checkpoint progress bar, and finish podium overlay.
+- [ ] M928: PvP Mode 2: Hat-Possession Arena Brawl (Server Logic) — 2–6 players, 120s timer or first to 7 KOs, ring-out/0-HP scoring, 3.0s respawn with 1.2s spawn shield.
+- [ ] M929: PvP Mode 2: Hat-Possession Arena Brawl (Arenas & HUD) — 3 handcrafted multi-tier brawl arenas (Low Crown Roof, Spindle Spire, Aerie Ring) with live KO feed.
+- [ ] M930: PvP Mode 3: Fragment Rush (Server Logic) — 2v2 / 3v3 Capture-the-Gate (180s or first to 3 captures); carrier suffers 1.25x KeyT pulse stamina cost (maxDrift 175 px/s); 30 build blocks/team with 4x4 no-build gate zones.
+- [ ] M931: PvP Mode 3: Fragment Rush (Maps, Block Sync & HUD) — Synchronized team block placement/mining, flag return timer, and clean team score banner.
+- [ ] M932: PvP Mode 4: Build & Battle (Server Fortification Phase) — 60s fortification phase behind central energy barrier distributing 80 mixed Stone/Wood/Turret/Bounce blocks per team.
+- [ ] M933: PvP Mode 4: Build & Battle (Server Siege Phase & 300 HP Cores) — Central barrier drops into 150s aerial/ground siege; defenses remain minable by Pick or smashable by Crusher Orb.
+- [ ] M934: PvP Mode 4: Build & Battle (Client Fortification & Core HUD) — Phase timer, block budget counter, and dual 300 HP Ancient Core status bars.
+- [ ] M935: PvP Offline Bot-Match Fallback Mode — Allow playing all 4 PvP modes cleanly offline against AI bots directly from PvP Lobby when no WebSocket server is configured.
+- [ ] M936: PvP Bandwidth & Snapshot Delta Compression — Compact numeric arrays/quantized coords keeping 25Hz traffic tiny and smooth on mobile data.
+- [ ] M937: PvP Reconnect & Session Recovery UI — Non-blocking reconnecting banner during 5s grace window with clean return to lobby on timeout.
+- [ ] M938: PvP Anti-Desync Block Edit Queue — Authoritative block edit acks resolving simultaneous mining/placement conflicts cleanly in Modes 3 & 4.
+- [ ] M939: PvP Spectator & Post-Match Rematch Flow — Smooth camera follow while respawning and 1-click Rematch / Swap Mode voting in lobby.
+- [ ] M940: PvP Server CORS, Rate-Limit & Payload Guards — Protect server/index.ts against oversized frames, rapid spam, and malformed JSON messages.
+- [ ] M941: PvP Server Health Endpoint (/health) — Lightweight HTTP health check on the same Render port returning active rooms/uptime for Render zero-downtime checks.
+- [ ] M942: PvP Audio & Announcer SFX — Clean match-start horn, hat-disarm chime, flag capture chord, barrier-drop bass sweep, and victory fanfare.
+- [ ] M943: PvP LowRender Compatibility Pass — Ensure multi-player nameplates, hats, and Mode 4 fortifications hold locked 60 FPS in LowRender.
+- [ ] M944: PvP Difficulty / Bot-Tier Selector — Choose Casual, Agile, or Ace bot backfill skill inside private rooms and offline bot matches.
+- [ ] M945: PvP Accessibility & Colorblind Team Markers — Pair Red/Blue team colors with distinct Circle/Diamond crests above players and cores.
+- [ ] M946: PvP Touch & Gamepad Controls Verification — Verify all 4 PvP modes play cleanly on gamepad and coarse-pointer mobile screens.
+- [ ] M947: PvP Server Strict TypeScript Compilation Verification — Verify server/tsconfig.json compiles cleanly to server/dist/index.js with zero warnings.
+- [ ] M948: PvP Offline Boot Zero-Network-Error Verification — Confirm booting the game with offline browser / unset VITE_PVP_SERVER_URL produces zero console or WebSocket errors.
+- [ ] M949: PvP State-Sync Serialization Unit Audit — Verify 25Hz snapshot pack/unpack round-trips player, hat, and block deltas losslessly.
+- [ ] M950: PvP Interpolation Smoothness Audit — Verify 80ms jitter buffer handles 20–120ms simulated packet variance without rubber-banding.
+- [ ] M951: PvP Zero-Grief Hat Disarm Verification — Verify hat hit knocks back & disarms 2.5s without altering victim's movement ownership.
+- [ ] M952: PvP Mode 1–4 Rules Edge-Case Verification — Test tie-breakers, carrier boost lock, 4x4 no-build perimeter, and 300 HP core destruction.
+- [ ] M953: PvP Host Migration Simulation Test — Verify room continues smoothly when host disconnects mid-match.
+- [ ] M954: PvP Lobby Server URL Persistence — Persist custom ws/wss endpoint cleanly in localStorage with 1-click reset to VITE_PVP_SERVER_URL.
+- [ ] M955: PvP Private Room Share-Code Copy Button — 1-click copy for 6-character room code with subtle confirmation toast.
+- [ ] M956: PvP Tab-Switch Socket Keepalive Rule — Keep WebSocket heartbeat alive during brief tab switches without pausing remote peers.
+- [ ] M957: PvP Memory & Socket Cleanup on Lobby Exit — Cleanly close sockets and clear interpolation buffers when returning to Main Menu.
+- [ ] M958: PvP Render Deployment Readiness Check — Confirm server/package.json, server/tsconfig.json, and root render.yaml match 1-to-1.
+- [ ] M959: Phase 10 Static Hygiene & Boundary Audit — Ensure src/net/ never leaks into Story Mode physics or saves.
+- [ ] M960: CHECKPOINT LOCK 17 (M960) — Phase 10 Online PvP Multi-Mode Architecture & Server Bug-Sweep Lock.
+
+## Phase 11 — Settings, Accessibility, Platform Hardening & Offline PWA (M961–M999)
+- [ ] M961: Comprehensive Settings Menu UI — src/ui/menus/SettingsMenu.tsx with live Difficulty Mode selector, Render Quality (High/Balanced/LowRender + Auto-FPS Guard), Audio sliders, Screen-Shake, Visual Rhythm-Assist, High-Contrast, and Fullscreen toggle.
+- [ ] M962: Persistent PC Key & Button Remapping Engine — Click-to-rebind all PC actions (including KeyT default Thrust Drift, Space Jump, Shift Brake, Hat, Attack, Arts) with conflict-swap handling, Reset-to-Defaults, and persistence in localStorage['dw_keybinds_v1'] + SaveDataV1.settings.
+- [ ] M963: Console Gamepad API Adapter & Remapping — src/engine/core/GamepadAdapter.ts implementing full W3C standard mapping (0.15/0.20 stick deadzones, Left Stick walk/fallback aim, Right Stick Thrust & Hat aim, A Jump, RT Pulse-Thrust Drift, LT Air-Brake, remappable buttons).
+- [ ] M964: Responsive Multi-Touch Mobile Controls (Second-Finger & Directional-Arrow Aim) — src/ui/hud/TouchControls.tsx coarse-pointer 96x96 left directional joystick/arrow, dedicated 52px Jump & Thrust Drift pads, multi-touch second-finger playfield aim (automatic fallback to left directional arrow), drag-aim Hat pad, 48px Attack/Tool, and 38px Brake/Interact/Heal pills.
+- [ ] M965: Accessibility & 3-Tier Puzzle Hint Drawer Polish — KeyH hint drawer, Visual Rhythm-Assist global toggle, High-Contrast outline boost, and crisp dialogue/cutscene captions.
+- [ ] M966: 60 FPS Object Pooling Hardening — Audit reusable pools strictly capped at 240 particles (60 in LowRender), 64 projectiles, and 24 floating texts with zero hot-loop allocations.
+- [ ] M967: Chunk Memory & Atlas Caching Hardening — Automatic pruning of unmodified chunks >2 regions away and pre-baked static chunk canvas reuse for multi-hour sessions.
+- [ ] M968: Auto-Adaptive LowRender FPS Telemetry Polish — Rolling frame-time monitor smoothly suggesting/activating LowRender if FPS < 48 for 5.0s, plus F8 instant toggle toast.
+- [ ] M969: Difficulty Modes Cross-Mode Persistence Audit — Verify Difficulty selection persists across saves, reloads, Pause Menu switches, and Main Menu launches.
+- [ ] M970: Single-Click Animated Pixel-Art Main Menu — src/ui/menus/MainMenu.tsx live parallax Low Crown backdrop with inline Story Seed (#295150), inline Difficulty picker, inline LowRender toggle, 1-click Play Story, Gauntlet, Map Studio, Online PvP, and Settings.
+- [ ] M971: Main Menu Responsive & Keyboard/Gamepad Navigation — Full arrow/D-pad focus navigation and zero horizontal overflow from 844x390 up to 2560x1440.
+- [ ] M972: Progressive Story HUD Uncluttering Pass — Keep Core HP/Stamina clean top-left, compact Hotbar until Slot 2+/1–9 used, toggleable Atlas Minimap (KeyM).
+- [ ] M973: Audio First-Gesture Unlock & Zero-Warning Boot Audit — Verify zero browser autoplay warnings before user gesture and seamless RhythmClock performance.now() fallback.
+- [ ] M974: Global Typography & Pixel Crispness Audit — Verify integer pixel sizes (8/10/12px), #1A1E33 drop shadows (zero #000000), and zero blurry fractional transforms.
+- [ ] M975: Colorblind & Shape-Redundancy Global Verification — Audit low-stamina triangle, contracting crosshair telegraphs, hexagonal protected runes, and PvP team crests.
+- [ ] M976: Fresh-Save End-to-End Continuity Audit — Boot from blank browser storage, play Prologue -> save -> reload -> verify lossless persistence.
+- [ ] M977: Multi-Seed Determinism & Safe-Zone Stress Audit — Verify #295150 and 5 random seeds across all 48 sub-zones with zero buried NPCs or clipped doors.
+- [ ] M978: Vite Production Bundle & Code-Splitting Optimization — Lazy-load heavy Map Studio, PvP Lobby, and Codex modals for fast initial load and clean chunks.
+- [ ] M979: Cross-Browser & Headless WebGL/Canvas Resilience Pass — Verify zero console warnings on SwiftShader/integrated GPUs and strict CSP cleanliness.
+- [ ] M980: Legacy Dual-Core Integrated GPU Benchmark Pass — Verify LowRender mode eliminates all lighting/bloom/shadow allocations and sustains 60 FPS.
+- [ ] M981: Title Screen, Pause Menu & Modal Focus-Trap Audit — Escape cleanly closes top-most modal; window.blur clears held keys to prevent stuck-key drift.
+- [ ] M982: Static Asset Audit (100% Local & Procedural) — Verify zero external HTTP URLs across src/, index.html, and public/.
+- [ ] M983: Global Canon Guardrails Final Pre-Release Sweep — Verify all 10 Non-Negotiable Canon Rules across every data file and engine module.
+- [ ] M984: Global Zero-Stub & TypeScript Strictness Audit — Zero TODO/FIXME, zero 'Not implemented', zero unused files across client and server.
+- [ ] M985: Auto-Pause Lifecycle & Background Audio Suspend — Create src/engine/core/LifecycleGuard.ts hooking visibilitychange (document.hidden) and focus-gated window blur (only after prior focus so headless Playwright never boots paused) to auto-pause active single-player gameplay and suspend Web Audio + window.__DW_QA__.verifyPlatformFeatures() baseline.
+- [ ] M986: Lifecycle Guard PvP Heartbeat Exemption — Ensure Online PvP keeps sockets alive during brief tab switches while clearing held local keys safely.
+- [ ] M987: Fullscreen Controller & Pause/Settings Wiring — Create src/engine/core/FullscreenController.ts wrapping document.documentElement.requestFullscreen()/exitFullscreen() with fullscreenchange sync and safe .catch(() => {}) rejection guards; wire live Toggle Fullscreen buttons in CoreHud.tsx Pause Menu and SettingsMenu.tsx.
+- [ ] M988: Fullscreen Aspect-Ratio & Pixel-Integer Scaling Sync — Re-run crisp integer canvas scaling cleanly on every fullscreenchange and viewport resize event.
+- [ ] M989: Multi-GB OPFS Storage Upgrade & Persistent Permission — Create src/state/OpfsStorage.ts upgrading SaveManager.ts to use Origin Private File System (navigator.storage.getDirectory()) + navigator.storage.persist() with automatic IndexedDB fallback.
+- [ ] M990: Validated JSON Save Export/Import, Private-Mode Warning & Desktop Folder Sync — Add .json save export/import validation, private-browsing warning banner, and optional Desktop Chrome/Edge 'Link Local Save Folder' (window.showDirectoryPicker) in SaveSlotMenu.tsx.
+- [ ] M991: Mobile Screen Lock & Rotate-to-Landscape Orientation Guard — Enforce touch-action: none, user-select: none, overscroll-behavior: none on game container, add src/ui/hud/OrientationGuard.tsx portrait-mobile Rotate-to-Landscape overlay (auto-hides in landscape, dismissible).
+- [ ] M992: iOS Safari Audio Unlock & Safe-Area Viewport Insets — Wire first touchend/pointerup Web Audio unlock for iOS Safari and respect viewport-fit=cover safe-area insets.
+- [ ] M993: Offline PWA Manifest, Pre-Baked Local Icons & Open Graph Meta Tags — Create public/manifest.webmanifest (name 'Drifting Warrior: Race Against Time and Greed', display 'standalone', orientation 'landscape', theme/bg '#14182B') referencing pre-baked /icon-192.png & /icon-512.png; wire manifest, /favicon.svg, apple-mobile-web-app-capable, and Open Graph (/og-card.png) tags in index.html with zero external HTTP URLs.
+- [ ] M994: PWA Install Prompt Hook & Offline Status Badge — Capture beforeinstallprompt cleanly for optional Settings 'Install App' button and show subtle offline-ready indicator.
+- [ ] M995: Offline Service Worker (PWA Caching, WebSocket-Safe & Playwright-Safe) — Create public/sw.js and src/engine/core/PwaRegistration.ts pre-caching guaranteed static paths (/, /index.html, /manifest.webmanifest) and dynamically caching same-origin Vite assets for offline Story/Gauntlet/Map Studio play while strictly bypassing ws://, wss://, and non-GET requests with zero Playwright console errors.
+- [ ] M996: Service Worker Cache Versioning & Update Recovery — Safe activate cleanup of stale caches and graceful network fallback on any cache failure.
+- [ ] M997: Final Main Menu & Credits Polish — Confirm 1-click Play Story, inline Seed/Difficulty/LowRender controls, and accessible navigation across all modes.
+- [ ] M998: Final Production Build Size & Source-Map Hygiene — Verify clean Vite dist/ output and server/dist/ output with zero build warnings.
+- [ ] M999: CHECKPOINT LOCK 18 (M999) — Core Tests 01–16 Platform Hardening & Offline PWA Complete (Ready for Phase 12 Ultimate Expansion).
+
+## Phase 12 — Ultimate Expansion: Accessibility, QoL Codex, Replayability, 2P Co-Op, Cloud/Leaderboards, i18n, Mini-Games & Safe Mod API (M1000–M1060)
+- [ ] M1000: Text Size Scaling & Dyslexia-Friendly Font Toggle — Add global CSS typography scale (Small 0.9x / Normal 1.0x / Large 1.18x / XL 1.35x) and clean Dyslexia-Friendly Sans-Serif font swap across DialogueBox, BookReader, QuestJournal, and menus, persisted in SaveDataV1.settings.
+- [ ] M1001: Gamepad Haptics / Rumble Engine — Create src/engine/core/HapticsManager.ts wrapping gamepad.vibrationActuator?.playEffect('dual-rumble', ...) with .catch(() => {}) rejection guards (100% Firefox/iOS/headless safe) plus intensity toggle in SettingsMenu.tsx.
+- [ ] M1002: Controller Vibration (Haptics) Combat & Drift Feedback Profiles — Wire crisp dual-rumble controller vibration pulses to KeyT mid-air pulse-thrust kick, low-stamina sputter, Hat-Deflect Parry, enemy possession enter/eject, Seismic Slam, combat hits, hard landings, and Thruster Core absorption without impacting 60 FPS.
+- [ ] M1003: Pause-Menu Emergency Unstuck (Warp to Sanctuary Pad) — Add zero-penalty 'Unstuck: Warp to Sanctuary Pad' button in CoreHud.tsx Pause Menu with 3s confirmation/cooldown (disabled during boss cutscenes) clearing clipped physics cleanly.
+- [ ] M1004: Strict Anti-Assist-Cheat Boundary Lock — Enforce that SettingsMenu.tsx and DifficultyManager.ts expose ONLY the 4 canonical Difficulty Modes (Explorer, Balanced, Veteran, Timeless) with ZERO Custom Assist Mode / infinite-stamina / invincibility cheat sliders.
+- [ ] M1005: Phase 12A Accessibility, Haptics & Unstuck QA Bridge — Wire window.__DW_QA__.verifyUltimateExpansionPart1() baseline checking text scaling, dyslexia font, rejection-safe haptics, unstuck warp, and customAssistCheatsAbsent === true.
+- [ ] M1006: Custom World Atlas Map Pins Store — Add up to 64 player-placed custom icon pins (lock, crack, wax, treasure, star, note) persisted per save slot in SaveDataV1.
+- [ ] M1007: World Atlas Map Pins UI & Cleared-Room Highlights — Upgrade WorldAtlasMinimap.tsx with click-to-place/remove custom pin palette and automatic golden border highlight on 100%-cleared sub-zones.
+- [ ] M1008: Enemy & Wildlife Bestiary Data Store — Create src/state/BestiaryStore.ts tracking encounters, defeats/rescues, weaknesses, and tactical possession notes for all 6 round archetypes, Sanctuary Guardians, Act IX 3-Phase Boss, Timeline Guardian, and wildlife species.
+- [ ] M1009: Illustrated Bestiary Codex Modal UI — Create src/ui/menus/BestiaryModal.tsx rendering live procedural pixel-art sprite previews alongside lore entries and counterplay notes.
+- [ ] M1010: In-Game Achievements & Trophies Engine — Create src/state/AchievementManager.ts defining 30 zero-grind milestone badges (All 36 Shards, All 52 Recipes, All 7 Lost Books, All 10 Side Chains, Clear Timeless, All 5 Endings, Boss Rush, Ironman, Wildlife Rescue, etc.) persisted in IndexedDB.
+- [ ] M1011: Achievements Modal & Pixel Toast Notifications — Create src/ui/menus/AchievementsModal.tsx categorized badge tracker and non-intrusive slide-in pixel unlock toast.
+- [ ] M1012: Biome Jukebox / Sound Test Modal — Create src/ui/menus/JukeboxModal.tsx playing/looping all 9 procedural Web Audio biome scales, Past Hall choral track, and 124 BPM boss track with live visual beat ring from Main Menu or Sanctuary Pads.
+- [ ] M1013: Photo Mode Controller (F9 / Pause Menu) — Create src/engine/core/PhotoMode.ts cleanly freezing simulation, hiding HUD overlays, enabling smooth free-camera pan and 1.0x–2.0x zoom, and clearing keys on exit.
+- [ ] M1014: Photo Mode Clean PNG Screenshot Capture — Add 1-click pixel-crisp PNG canvas download and optional rule-of-thirds framing grid inside Photo Mode.
+- [ ] M1015: Story-Mode Unlockable Cosmetics Registry — Create src/state/CosmeticsStore.ts defining 12 earnable hat trims & round-body palettes (100% Doc 06 non-#000000 hex ramps) unlocked via restorations, side chains, Boss Rush, and achievements.
+- [ ] M1016: Story-Mode Wardrobe UI & Live Hero Re-Tinting — Add Wardrobe drawer at Sanctuary Pads & Main Menu applying unlocked cosmetics cleanly across Story, Gauntlet, and PvP sprites.
+- [ ] M1017: Phase 12B Exploration QoL & Codex QA Wiring — Extend verifyUltimateExpansionPart1() verifying custom map pins, cleared-room markers, bestiary entries, 30 achievements, jukebox tracks, photo mode, and 12 story cosmetics.
+- [ ] M1018: Full Boss Rush / Pantheon Ladder Engine — Create src/engine/mechanics/BossRushMode.ts chaining all 7 Regional Sanctuary Guardians + Act IX 3-Phase Multi-Boss back-to-back with Sanctuary rest intermissions and Difficulty selector.
+- [ ] M1019: Boss Rush Lobby, Split Board & Reward Unlocks — Add Boss Rush entry card in Main Menu / Post-Credits Sanctuary, best-time tracker, and Pantheon achievement/cosmetic rewards.
+- [ ] M1020: New Game+ (NG+) Mode Engine — Upgrade StoryState.ts & SaveManager.ts so completed saves can launch NG+ carrying Ancient Arts #1–#4, Pick Tier, Bestiary, Cosmetics & Recipes into a 1.35x enemy HP scaled replay with fresh story/fragment flags.
+- [ ] M1021: Optional Permadeath / Ironman Challenge Slot — Add opt-in Ironman toggle on New Game slot creation (1-life badge, disables 0-HP Sanctuary respawn, converts defeated Ironman slot cleanly to archived record or standard replay without affecting other slots).
+- [ ] M1022: Built-In Speedrun Timer & Auto-Splits Engine — Create src/engine/core/SpeedrunTimer.ts tracking exact In-Game Time (IGT — paused on menus/loads) with automatic split triggers for Prologue and Acts I–IX.
+- [ ] M1023: Speedrun HUD Overlay & Personal-Best Delta Splits — Compact toggleable IGT + live gold/green/red split deltas stored per category (Any%, True Ending, 100%, Boss Rush) in IndexedDB.
+- [ ] M1024: Challenge Modes Persistence & Main Menu Integration — Wire NG+, Ironman badge, Boss Rush, Jukebox, Bestiary, Achievements, and Speedrun Timer toggle cleanly into MainMenu.tsx and SaveSlotMenu.tsx without disrupting 1-click Play Story.
+- [ ] M1025: CHECKPOINT LOCK 19 (M1025) — Extend verifyUltimateExpansionPart1() with Boss Rush, NG+, Ironman & Speedrun Splits and pass full Expansion Part 1 QA verification (Zero Assist Cheats).
+- [ ] M1026: 2-Player Co-Op Manager & Player 2 Entity — Create src/engine/coop/CoopManager.ts spawning a distinct Player 2 companion warrior with independent thruster stamina, hat boomerang, and shared Sanctuary respawn safety.
+- [ ] M1027: Local 2P Input Routing (Gamepad #2 + Secondary Keyboard) — Support drop-in/drop-out Player 2 controls via 2nd Gamepad OR secondary keyboard (J/L walk, I/K directional aim/pogo, RightShift Ground Jump, ; Pulse-Thrust Drift, U/O Hat/Strike) with zero conflict against Player 1.
+- [ ] M1028: Dynamic Shared-Screen / Split-Screen Co-Op Renderer — Render unified shared camera when P1 & P2 stay within 220px, seamlessly splitting into crisp dual 320x360 left/right viewports with #14182B divider when they separate (LowRender compatible).
+- [ ] M1029: Co-Op Story Flag, Puzzle & Fragment Synchronization — Share quest states, switches, genuine fragments, and dialogue locks cleanly between P1 and P2 so co-op never soft-locks or duplicates fragments.
+- [ ] M1030: Online 2P Co-Op Server Rooms (server/coopRoom.ts) — Extend Render WebSocket server/ with 6-char Co-Op Room Codes syncing host worldSeed, sub-zone portals, 25Hz P1/P2 state, enemy HP, and puzzle switches.
+- [ ] M1031: Lazy Offline-Safe Online Co-Op Client (src/net/CoopClient.ts) — Connect ONLY when explicitly hosting/joining an Online Co-Op room (ZERO boot console errors offline) with graceful drop-out recovery to solo play.
+- [ ] M1032: Co-Op Lobby & Drop-In Pause Menu UI — Add 'Local 2P Co-Op' drop-in toggle and 'Online 2P Co-Op' room host/join panel inside Pause Menu and Main Menu with P2 keybind guide.
+- [ ] M1033: Phase 12D Co-Op QA Wiring — Wire window.__DW_QA__.verifyUltimateExpansionPart2() baseline asserting local split-screen math, P2 input isolation, shared fragment integrity, and offline-safe CoopClient boot.
+- [ ] M1034: Render Server Cloud Save & Leaderboard Store (server/cloudStore.ts) — Mount validated REST endpoints (/api/cloud-save/:syncCode <= 512KB + /api/leaderboards/:boardId top-50 times) on the SAME Render HTTP/WS server port (process.env.PORT) with RAM cache + safe optional disk persistence (process.env.CLOUD_DATA_DIR || '/tmp/dw-cloud'), rate limiting & CORS.
+- [ ] M1035: Zero-Password 16-Char Cross-Device Cloud Sync Client (src/net/CloudSyncClient.ts) — Generate random 16-char Sync Codes for explicit manual Upload/Download Save Sync via configured Render server URL (NEVER auto-connects on boot; 100% offline-safe).
+- [ ] M1036: SaveSlotMenu Cross-Device Cloud Sync UI — Add explicit 'Upload Save (Sync Code)' and 'Download Save' controls inside SaveSlotMenu.tsx alongside OPFS/IndexedDB, .json backup, and desktop folder sync.
+- [ ] M1037: Global Online + Local Offline Leaderboard Client (src/net/LeaderboardClient.ts) — Submit/fetch verified times for Speedrun categories, Boss Rush, and all 20 Official Gauntlet courses with automatic local IndexedDB leaderboard fallback offline.
+- [ ] M1038: Global & Local Leaderboard Modal UI (src/ui/menus/LeaderboardModal.tsx) — Filterable category tabs (Speedrun, Boss Rush, 20 Gauntlet Courses), Difficulty badges, Online/Local toggle, and personal rank highlight.
+- [ ] M1039: Leaderboard Anti-Tamper Sanity Bounds & Offline Boot Audit — Enforce minimum plausible clear-time server validation and assert zero network requests on offline page boot.
+- [ ] M1040: Phase 12E Cloud Sync & Leaderboard QA Wiring — Extend verifyUltimateExpansionPart2() verifying lazy offline-safe CloudSyncClient & LeaderboardClient plus local IndexedDB fallback.
+- [ ] M1041: Core Localization Engine (src/i18n/LocaleManager.ts) — Typed t(key, params?) translator supporting live switching across en, hi, de, and es with lossless fallback to English and persistence in localStorage['dw_locale_v1'] + SaveDataV1.settings.
+- [ ] M1042: English Master Locale Dictionary (src/i18n/locales/en.json) — Complete canonical UI, HUD, Settings, Achievements, Bestiary, Mode, and Act-header translation keys.
+- [ ] M1043: Hindi Localization Dictionary (src/i18n/locales/hi.json) — Complete Devanagari Hindi translations for all UI menus, HUD labels, Difficulty/Render presets, Settings, and Act headers with crisp Devanagari fallback typography.
+- [ ] M1044: German Localization Dictionary (src/i18n/locales/de.json) — Complete idiomatic German translations for all UI menus, HUD, Settings, Achievements, and Act headers.
+- [ ] M1045: Spanish Localization Dictionary (src/i18n/locales/es.json) — Complete idiomatic Spanish translations for all UI menus, HUD, Settings, Achievements, and Act headers.
+- [ ] M1046: Live Language Switcher & i18n QA Verification — Add Language selector (English / हिन्दी / Deutsch / Español) in SettingsMenu.tsx & MainMenu.tsx and extend verifyUltimateExpansionPart2() asserting all 4 locales load cleanly with zero missing/raw keys.
+- [ ] M1047: Relaxing Fishing Mini-Game Engine (src/engine/minigames/FishingMiniGame.ts) — Cast-and-bobber timing bar (100% playable muted via visual water ripple & tension meter) at Rootwater Basin, Drowned Archive, and Past Hall fountains.
+- [ ] M1048: Fishing Species Registry, Drops & Bestiary Sync — 12 procedural pixel-art aquatic species (zero-grind optional culinary/restoration drops + catch-and-release) synced to BestiaryStore & AchievementManager.
+- [ ] M1049: Community Garden Planting Engine (src/engine/minigames/GardenPlanting.ts) — Plant, water, and harvest 8 regional botanical seed varieties across restored Low Crown, Rootwater, and Verdant Circuit plots synced to WorldClock (optional tea/salve ingredients).
+- [ ] M1050: Community Garden Growth Rendering & Save Persistence — Render pixel sprout/bud/bloom stages on restored garden beds and persist plot states cleanly in SaveDataV1.
+- [ ] M1051: Peaceful Restored Wildlife Companion Pet (src/engine/entities/CompanionPet.ts) — Optional toggleable rescued root-fox, glowing lantern moth, or sky-swift that gently follows the hero in hubs/exploration and perches safely away during bosses/cutscenes.
+- [ ] M1052: Companion Pet Selector & Warm Emote Interaction — Toggle active companion pet at Sanctuary Pads and trigger friendly grounded pet emotes on KeyF.
+- [ ] M1053: Safe Sandboxed Modding & Plugin API Core (src/engine/core/ModApi.ts) — Strictly schema-validated declarative JSON mod loader (window.__DW_MODS__) supporting custom biome palettes, crafting recipes, cosmetic hat trims, obstacle courses, and locale packs — STRICTLY ZERO eval()/new Function() execution.
+- [ ] M1054: Mod Runtime Injection & Clean Unload Hooks — Non-destructively merge enabled validated mods at runtime with instant clean unload and zero mutation of canonical story flags or isAncientProtected locks.
+- [ ] M1055: Mod Manager UI & IndexedDB Mod Library (src/ui/menus/ModManagerModal.tsx) — Import .dwmod.json files or paste JSON, toggle mods on/off, inspect validation feedback, and include 1 built-in example palette/cosmetic mod template.
+- [ ] M1056: Mod API Security Rejection Audit — Verify malformed JSON, >256KB payloads, pure #000000 palette hacks, external URLs, and script-injection strings are cleanly rejected with zero exceptions.
+- [ ] M1057: Phase 12G Mini-Games, Companion Pet & Mod API QA Lock — Complete verifyUltimateExpansionPart2() covering Co-Op, Cloud/Leaderboards, 4-language i18n, Fishing, Garden Planting, Companion Pet, and Sandboxed Mod API.
+- [ ] M1058: Full Expansion LowRender 60 FPS & Memory Audit — Verify split-screen Co-Op, Boss Rush, Fishing/Garden visuals, Companion Pet, and loaded Mods hold locked 60 FPS in LowRender with zero memory leaks.
+- [ ] M1059: Complete 18-Test Dry Run, Client+Server Build Check & Architecture Log Finalization — Verify all 18 tests in tests/smoke.spec.ts, strict client+server tsc --noEmit, Vite code-splitting, and finalize ARCHITECTURE_LOG.md.
+- [ ] M1060: FINAL PRODUCTION RELEASE LOCKDOWN (M1060) — Complete 18-Test Human-Grade Superhuman Playwright Sign-Off (1,060 Milestones: Core Engine, 1.4x/32x32 Feel, 4 Difficulty Modes with Zero Custom Assist Cheats, LowRender Mode, 48 Sub-Zones, 50–100 Hr Campaign, Single Cutscene, 5 Endings, 20-Course Gauntlet, Map Studio, Online PvP, Local/Online 2P Co-Op, Boss Rush, NG+/Ironman, Speedrun Splits, Bestiary, 30 Achievements, Jukebox, Photo Mode, Map Pins, 12 Cosmetics, Haptics, Unstuck, Dyslexia Font, 4-Language i18n, Fishing/Garden/Pet, Cloud Sync/Leaderboards, Sandboxed Mod API, OPFS/IndexedDB & Offline PWA).
