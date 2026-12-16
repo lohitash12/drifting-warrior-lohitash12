@@ -1,0 +1,159 @@
+import type {
+  DifficultyId,
+  GameModeId,
+  HatState,
+  PlayerMovementState,
+  RenderQualityId,
+} from '../../state';
+import { ENGINE_CONSTANTS } from '../constants';
+
+export interface QaCameraSnapshot {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface QaPlayerSnapshot {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  width: number;
+  height: number;
+  grounded: boolean;
+  state: PlayerMovementState;
+  facing?: 1 | -1;
+  stamina?: number;
+  maxStamina?: number;
+  isStaminaLocked?: boolean;
+  hp?: number;
+  maxHp?: number;
+}
+
+export interface QaHatSnapshot {
+  state: HatState;
+  x: number;
+  y: number;
+}
+
+export interface QaWorldBoundsSnapshot {
+  width: number;
+  height: number;
+}
+
+export interface QaSnapshot {
+  fps: number;
+  tickCount: number;
+  activeMode: GameModeId;
+  regionId?: number;
+  subZoneId?: string;
+  canvasWidth: number;
+  canvasHeight: number;
+  camera?: QaCameraSnapshot;
+  heroSpriteSize?: number;
+  floorY?: number;
+  player?: QaPlayerSnapshot;
+  hat?: QaHatSnapshot;
+  worldBounds?: QaWorldBoundsSnapshot;
+  renderQuality?: RenderQualityId;
+  difficulty?: DifficultyId;
+}
+
+export type QaSnapshotProvider = () => QaSnapshot;
+
+export interface QaBridgeApi {
+  getSnapshot: () => QaSnapshot;
+}
+
+declare global {
+  interface Window {
+    __DW_QA__?: QaBridgeApi;
+  }
+}
+
+function finiteOrFallback(value: number, fallback: number): number {
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
+  const sanitized: QaSnapshot = {
+    ...raw,
+    fps: finiteOrFallback(raw.fps, 0),
+    tickCount: Math.max(0, Math.floor(finiteOrFallback(raw.tickCount, 0))),
+    canvasWidth: Math.max(
+      1,
+      Math.floor(finiteOrFallback(raw.canvasWidth, ENGINE_CONSTANTS.VIRTUAL_WIDTH))
+    ),
+    canvasHeight: Math.max(
+      1,
+      Math.floor(
+        finiteOrFallback(raw.canvasHeight, ENGINE_CONSTANTS.VIRTUAL_HEIGHT)
+      )
+    ),
+  };
+  return sanitized;
+}
+
+export class QaBridge {
+  private provider: QaSnapshotProvider | null = null;
+  private readonly api: QaBridgeApi;
+
+  public constructor() {
+    this.api = {
+      getSnapshot: () => this.getSnapshot(),
+    };
+  }
+
+  public registerSnapshotProvider(provider: QaSnapshotProvider): () => void {
+    this.provider = provider;
+    return () => {
+      if (this.provider === provider) {
+        this.provider = null;
+      }
+    };
+  }
+
+  public getSnapshot(): QaSnapshot {
+    if (this.provider) {
+      return sanitizeSnapshot(this.provider());
+    }
+    return {
+      fps: 0,
+      tickCount: 0,
+      activeMode: 'menu',
+      canvasWidth: ENGINE_CONSTANTS.VIRTUAL_WIDTH,
+      canvasHeight: ENGINE_CONSTANTS.VIRTUAL_HEIGHT,
+    };
+  }
+
+  public getApi(): QaBridgeApi {
+    return this.api;
+  }
+
+  public attachToWindow(): () => void {
+    if (typeof window === 'undefined') {
+      return () => undefined;
+    }
+    window.__DW_QA__ = this.api;
+    return () => {
+      if (window.__DW_QA__ === this.api && this.provider === null) {
+        delete window.__DW_QA__;
+      }
+    };
+  }
+}
+
+export const qaBridge = new QaBridge();
+
+export function attachQaBridge(provider: QaSnapshotProvider): () => void {
+  const unregisterProvider = qaBridge.registerSnapshotProvider(provider);
+  const detachWindow = qaBridge.attachToWindow();
+  return () => {
+    unregisterProvider();
+    detachWindow();
+  };
+}
+
+export function getQaSnapshot(): QaSnapshot {
+  return qaBridge.getSnapshot();
+}

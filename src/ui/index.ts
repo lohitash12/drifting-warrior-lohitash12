@@ -1,5 +1,8 @@
 import type { DifficultyId, GameModeId, RenderQualityId } from '../state';
 
+export { GameCanvasShell } from './GameCanvasShell';
+export type { GameCanvasShellProps } from './GameCanvasShell';
+
 export type UiOverlayId =
   | 'none'
   | 'main_menu'

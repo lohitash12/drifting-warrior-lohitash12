@@ -1,3 +1,4 @@
+export { ENGINE_CONSTANTS } from './constants';
 export { EventBus, eventBus } from './core/EventBus';
 export type {
   EmitArgs,
@@ -16,21 +17,26 @@ export type {
   GameLoopOptions,
   GameLoopSnapshot,
 } from './core/GameLoop';
-
-export const ENGINE_CONSTANTS = {
-  FIXED_TIMESTEP_SEC: 1 / 60,
-  MAX_FRAME_DELTA_SEC: 0.05,
-  VIRTUAL_WIDTH: 640,
-  VIRTUAL_HEIGHT: 360,
-  TILE_SIZE: 16,
-  DEFAULT_EXPLORATION_ZOOM: 1.4,
-  BOSS_ARENA_ZOOM: 1.0,
-  MIN_CAMERA_ZOOM: 1.0,
-  MAX_CAMERA_ZOOM: 1.6,
-  HERO_SPRITE_SIZE: 32,
-  HERO_HITBOX_WIDTH: 16,
-  HERO_HITBOX_HEIGHT: 18,
-  MAX_PARTICLES_HIGH: 240,
-  MAX_PARTICLES_BALANCED: 140,
-  MAX_PARTICLES_LOW_RENDER: 60,
-} as const;
+export {
+  PixelCanvasEngine,
+  computeCanvasDisplayMetrics,
+} from './core/PixelCanvasEngine';
+export type {
+  CanvasDisplayMetrics,
+  PixelCanvasEngineOptions,
+} from './core/PixelCanvasEngine';
+export {
+  QaBridge,
+  attachQaBridge,
+  getQaSnapshot,
+  qaBridge,
+} from './core/QaBridge';
+export type {
+  QaBridgeApi,
+  QaCameraSnapshot,
+  QaHatSnapshot,
+  QaPlayerSnapshot,
+  QaSnapshot,
+  QaSnapshotProvider,
+  QaWorldBoundsSnapshot,
+} from './core/QaBridge';
