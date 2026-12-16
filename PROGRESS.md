@@ -4,7 +4,7 @@
 
 
 ## Phase 1 — Core Engine, Tuned 1.4x Movement, Difficulty & LowRender (M001–M040)
-- [ ] M001: Fresh Project Scaffold (Start From 0) — package.json (React 19, Vite 6, TS 5.7, Playwright), flat tsconfig.json, vite.config.ts, index.html (local favicon/icons), minimal src/main.tsx & src/App.tsx mounting #root.
+- [x] M001: Fresh Project Scaffold (Start From 0) — package.json (React 19, Vite 6, TS 5.7, Playwright), flat tsconfig.json, vite.config.ts, index.html (local favicon/icons), minimal src/main.tsx & src/App.tsx mounting #root.
 - [ ] M002: Core Folders & Typed EventBus — Create src/engine/core/EventBus.ts (typed pub/sub bus) and baseline modular directories (src/engine/, src/ui/, src/data/, src/state/, src/net/).
 - [ ] M003: Fixed-Timestep GameLoop — Pure TypeScript src/engine/core/GameLoop.ts running on requestAnimationFrame with dt=1/60, clamped max frame delta 0.05s, pause/resume, rolling FPS tracker, and tickCount.
 - [ ] M004: Crisp Pixel Canvas Shell & QA Bridge — 640x360 integer-scaled HTML5 canvas (image-rendering: pixelated, imageSmoothingEnabled=false), thin React shell, and src/engine/core/QaBridge.ts exposing window.__DW_QA__.getSnapshot().
