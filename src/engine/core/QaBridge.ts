@@ -90,6 +90,31 @@ function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
         finiteOrFallback(raw.canvasHeight, ENGINE_CONSTANTS.VIRTUAL_HEIGHT)
       )
     ),
+    camera: raw.camera
+      ? {
+          x: finiteOrFallback(raw.camera.x, 0),
+          y: finiteOrFallback(raw.camera.y, 0),
+          zoom: finiteOrFallback(
+            raw.camera.zoom,
+            ENGINE_CONSTANTS.DEFAULT_EXPLORATION_ZOOM
+          ),
+        }
+      : undefined,
+    worldBounds: raw.worldBounds
+      ? {
+          width: Math.max(
+            1,
+            finiteOrFallback(raw.worldBounds.width, ENGINE_CONSTANTS.VIRTUAL_WIDTH)
+          ),
+          height: Math.max(
+            1,
+            finiteOrFallback(
+              raw.worldBounds.height,
+              ENGINE_CONSTANTS.VIRTUAL_HEIGHT
+            )
+          ),
+        }
+      : undefined,
   };
   return sanitized;
 }

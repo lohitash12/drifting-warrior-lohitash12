@@ -1,5 +1,12 @@
 import type { DifficultyId, GameModeId, RenderQualityId } from '../../state';
 import { ENGINE_CONSTANTS } from '../constants';
+import {
+  CAMERA_DEFAULTS,
+  Camera,
+  type CameraTarget,
+  type CameraWorldBounds,
+  type CameraZoomMode,
+} from './Camera';
 import { eventBus, type EngineEventMap, type EventBus } from './EventBus';
 import { GameLoop, type GameLoopSnapshot } from './GameLoop';
 import type { QaSnapshot } from './QaBridge';
@@ -147,6 +154,7 @@ export class PixelCanvasEngine {
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly bus: EventBus<EngineEventMap> | null;
   private readonly loop: GameLoop;
+  private readonly camera: Camera;
   private readonly backdropCanvas: HTMLCanvasElement | null;
 
   private activeMode: GameModeId;
@@ -154,6 +162,7 @@ export class PixelCanvasEngine {
   private subZoneId: string;
   private difficulty: DifficultyId;
   private renderQuality: RenderQualityId;
+  private cameraTarget: CameraTarget;
   private lastTickCount = 0;
   private destroyed = false;
 
@@ -174,6 +183,29 @@ export class PixelCanvasEngine {
     this.subZoneId = options.initialSubZoneId ?? '0A';
     this.difficulty = options.initialDifficulty ?? 'Balanced';
     this.renderQuality = options.initialRenderQuality ?? 'High';
+    this.cameraTarget = {
+      x: this.canvas.width * 0.5,
+      y: this.canvas.height * 0.5,
+      vx: 0,
+      vy: 0,
+    };
+    this.camera = new Camera({
+      viewportWidth: this.canvas.width,
+      viewportHeight: this.canvas.height,
+      worldBounds: {
+        minX: 0,
+        minY: 0,
+        width: CAMERA_DEFAULTS.DEFAULT_WORLD_WIDTH,
+        height: CAMERA_DEFAULTS.DEFAULT_WORLD_HEIGHT,
+      },
+      initialMode: 'exploration',
+      initialZoom: ENGINE_CONSTANTS.DEFAULT_EXPLORATION_ZOOM,
+      initialPosition: {
+        x: this.cameraTarget.x,
+        y: this.cameraTarget.y,
+      },
+      bus: this.bus,
+    });
     this.backdropCanvas = buildPrebakedBackdrop(
       this.canvas.width,
       this.canvas.height
@@ -183,8 +215,9 @@ export class PixelCanvasEngine {
       fixedDt: ENGINE_CONSTANTS.FIXED_TIMESTEP_SEC,
       maxFrameDelta: ENGINE_CONSTANTS.MAX_FRAME_DELTA_SEC,
       bus: this.bus,
-      onUpdate: (_dt, tickCount) => {
+      onUpdate: (dt, tickCount) => {
         this.lastTickCount = tickCount;
+        this.camera.update(dt, this.cameraTarget);
       },
       onRender: (_alpha, snapshot) => {
         this.renderFrame(snapshot);
@@ -233,6 +266,25 @@ export class PixelCanvasEngine {
     return this.loop.getSnapshot();
   }
 
+  public getCamera(): Camera {
+    return this.camera;
+  }
+
+  public setCameraTarget(target: CameraTarget, snap = false): void {
+    this.cameraTarget = { ...target };
+    if (snap) {
+      this.camera.snapTo(target.x, target.y, target.vx ?? 0, target.vy ?? 0);
+    }
+  }
+
+  public setCameraMode(mode: CameraZoomMode, immediate = false): void {
+    this.camera.setMode(mode, immediate);
+  }
+
+  public setWorldBounds(bounds: Partial<CameraWorldBounds>): void {
+    this.camera.setWorldBounds(bounds);
+  }
+
   public setMode(mode: GameModeId): void {
     if (this.activeMode === mode) {
       return;
@@ -267,6 +319,7 @@ export class PixelCanvasEngine {
   }
 
   public getQaSnapshot(): QaSnapshot {
+    const bounds = this.camera.getWorldBounds();
     return {
       fps: this.loop.getFps(),
       tickCount: this.loop.getTickCount(),
@@ -275,6 +328,11 @@ export class PixelCanvasEngine {
       subZoneId: this.subZoneId,
       canvasWidth: this.canvas.width,
       canvasHeight: this.canvas.height,
+      camera: this.camera.getSnapshot(),
+      worldBounds: {
+        width: bounds.width,
+        height: bounds.height,
+      },
       renderQuality: this.renderQuality,
       difficulty: this.difficulty,
     };
@@ -309,5 +367,8 @@ export class PixelCanvasEngine {
         ctx.fillRect(star.x, star.y, 2, 2);
       }
     }
+
+    this.camera.applyTransform(ctx);
+    this.camera.restoreTransform(ctx);
   }
 }

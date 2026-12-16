@@ -1,4 +1,12 @@
 export { ENGINE_CONSTANTS } from './constants';
+export { CAMERA_DEFAULTS, Camera } from './core/Camera';
+export type {
+  CameraOptions,
+  CameraTarget,
+  CameraViewportBounds,
+  CameraWorldBounds,
+  CameraZoomMode,
+} from './core/Camera';
 export { EventBus, eventBus } from './core/EventBus';
 export type {
   EmitArgs,
