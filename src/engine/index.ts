@@ -26,6 +26,23 @@ export type {
   GameLoopSnapshot,
 } from './core/GameLoop';
 export {
+  DEFAULT_KEYBINDS,
+  DEFAULT_SECONDARY_ALIASES,
+  INPUT_ACTIONS,
+  InputManager,
+  KEYBINDS_STORAGE_KEY,
+} from './core/InputManager';
+export type {
+  InputAction,
+  InputManagerOptions,
+  MousePointerState,
+  PointerKind,
+  ThrustAimSource,
+  ThrustAimVector,
+  TouchPointerRole,
+  TouchPointerState,
+} from './core/InputManager';
+export {
   PixelCanvasEngine,
   computeCanvasDisplayMetrics,
 } from './core/PixelCanvasEngine';
@@ -48,17 +65,7 @@ export type {
   QaSnapshotProvider,
   QaWorldBoundsSnapshot,
 } from './core/QaBridge';
-export {
-  BAYER_2X2,
-  LOW_CROWN_PARALLAX_PALETTE,
-  PARALLAX_FACTORS,
-  PARALLAX_LAYER_SPECS,
-  ParallaxRenderer,
-  computeParallaxOffsetX,
-  computeParallaxOffsetY,
-  hexToRgb,
-  mixHexColors,
-} from './render/ParallaxRenderer';
+export { PARALLAX_FACTORS, PARALLAX_LAYER_SPECS, BAYER_2X2, LOW_CROWN_PARALLAX_PALETTE, ParallaxRenderer, computeParallaxOffsetX, computeParallaxOffsetY, hexToRgb, mixHexColors } from './render/ParallaxRenderer';
 export type {
   ParallaxLayerSpec,
   ParallaxPalette,

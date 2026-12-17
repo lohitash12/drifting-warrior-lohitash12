@@ -14,6 +14,7 @@ import {
 } from './Camera';
 import { eventBus, type EngineEventMap, type EventBus } from './EventBus';
 import { GameLoop, type GameLoopSnapshot } from './GameLoop';
+import { InputManager } from './InputManager';
 import type { QaSnapshot } from './QaBridge';
 
 export interface CanvasDisplayMetrics {
@@ -79,6 +80,7 @@ export class PixelCanvasEngine {
   private readonly bus: EventBus<EngineEventMap> | null;
   private readonly loop: GameLoop;
   private readonly camera: Camera;
+  private readonly inputManager: InputManager;
   private readonly parallaxRenderer: ParallaxRenderer;
 
   private activeMode: GameModeId;
@@ -86,6 +88,7 @@ export class PixelCanvasEngine {
   private subZoneId: string;
   private difficulty: DifficultyId;
   private renderQuality: RenderQualityId;
+  private lastStandardRenderQuality: Exclude<RenderQualityId, 'LowRender'>;
   private cameraTarget: CameraTarget;
   private lastTickCount = 0;
   private destroyed = false;
@@ -107,6 +110,8 @@ export class PixelCanvasEngine {
     this.subZoneId = options.initialSubZoneId ?? '0A';
     this.difficulty = options.initialDifficulty ?? 'Balanced';
     this.renderQuality = options.initialRenderQuality ?? 'High';
+    this.lastStandardRenderQuality =
+      this.renderQuality === 'LowRender' ? 'High' : this.renderQuality;
     this.cameraTarget = {
       x: this.canvas.width * 0.5,
       y: this.canvas.height * 0.5,
@@ -130,6 +135,12 @@ export class PixelCanvasEngine {
       },
       bus: this.bus,
     });
+    this.inputManager = new InputManager({
+      canvas: this.canvas,
+      camera: this.camera,
+      virtualWidth: this.canvas.width,
+      virtualHeight: this.canvas.height,
+    });
     this.parallaxRenderer = new ParallaxRenderer(
       options.initialParallaxPalette ?? LOW_CROWN_PARALLAX_PALETTE,
       this.canvas.width,
@@ -142,7 +153,16 @@ export class PixelCanvasEngine {
       bus: this.bus,
       onUpdate: (dt, tickCount) => {
         this.lastTickCount = tickCount;
+        this.inputManager.update(dt);
+        if (this.inputManager.wasActionJustPressed('toggleLowRender')) {
+          const nextQuality: RenderQualityId =
+            this.renderQuality === 'LowRender'
+              ? this.lastStandardRenderQuality
+              : 'LowRender';
+          this.setRenderQuality(nextQuality, false);
+        }
         this.camera.update(dt, this.cameraTarget);
+        this.inputManager.endStep();
       },
       onRender: (_alpha, snapshot) => {
         this.renderFrame(snapshot);
@@ -173,6 +193,7 @@ export class PixelCanvasEngine {
   public destroy(): void {
     this.destroyed = true;
     this.loop.stop();
+    this.inputManager.destroy();
   }
 
   public getCanvas(): HTMLCanvasElement {
@@ -193,6 +214,10 @@ export class PixelCanvasEngine {
 
   public getCamera(): Camera {
     return this.camera;
+  }
+
+  public getInputManager(): InputManager {
+    return this.inputManager;
   }
 
   public getParallaxRenderer(): ParallaxRenderer {
@@ -254,6 +279,9 @@ export class PixelCanvasEngine {
     quality: RenderQualityId,
     autoAdapted = false
   ): void {
+    if (quality !== 'LowRender') {
+      this.lastStandardRenderQuality = quality;
+    }
     if (this.renderQuality === quality) {
       return;
     }
