@@ -48,3 +48,18 @@ export type {
   QaSnapshotProvider,
   QaWorldBoundsSnapshot,
 } from './core/QaBridge';
+export {
+  BAYER_2X2,
+  LOW_CROWN_PARALLAX_PALETTE,
+  PARALLAX_FACTORS,
+  PARALLAX_LAYER_SPECS,
+  ParallaxRenderer,
+  computeParallaxOffsetX,
+  computeParallaxOffsetY,
+  hexToRgb,
+  mixHexColors,
+} from './render/ParallaxRenderer';
+export type {
+  ParallaxLayerSpec,
+  ParallaxPalette,
+} from './render/ParallaxRenderer';

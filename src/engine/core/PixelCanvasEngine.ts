@@ -1,6 +1,11 @@
 import type { DifficultyId, GameModeId, RenderQualityId } from '../../state';
 import { ENGINE_CONSTANTS } from '../constants';
 import {
+  LOW_CROWN_PARALLAX_PALETTE,
+  ParallaxRenderer,
+  type ParallaxPalette,
+} from '../render/ParallaxRenderer';
+import {
   CAMERA_DEFAULTS,
   Camera,
   type CameraTarget,
@@ -25,31 +30,8 @@ export interface PixelCanvasEngineOptions {
   initialSubZoneId?: string;
   initialDifficulty?: DifficultyId;
   initialRenderQuality?: RenderQualityId;
+  initialParallaxPalette?: ParallaxPalette;
 }
-
-interface TwinkleStar {
-  x: number;
-  y: number;
-  phaseOffset: number;
-  color: string;
-}
-
-const LOW_CROWN_SKY_BANDS = [
-  '#2B3359',
-  '#38436E',
-  '#475685',
-  '#596B96',
-  '#6A7AA6',
-] as const;
-
-const HORIZON_MIST_BANDS = ['#526087', '#364063', '#1D223D'] as const;
-
-const TWINKLE_STARS: readonly TwinkleStar[] = [
-  { x: 92, y: 42, phaseOffset: 0, color: '#E8E2D4' },
-  { x: 248, y: 28, phaseOffset: 11, color: '#9AD1C8' },
-  { x: 416, y: 54, phaseOffset: 23, color: '#F2CC8F' },
-  { x: 548, y: 36, phaseOffset: 37, color: '#E8E2D4' },
-];
 
 export function computeCanvasDisplayMetrics(
   viewportWidth: number,
@@ -91,71 +73,13 @@ export function computeCanvasDisplayMetrics(
   };
 }
 
-function buildPrebakedBackdrop(
-  width: number,
-  height: number
-): HTMLCanvasElement | null {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-  const offscreen = document.createElement('canvas');
-  offscreen.width = width;
-  offscreen.height = height;
-  const ctx = offscreen.getContext('2d');
-  if (!ctx) {
-    return null;
-  }
-  ctx.imageSmoothingEnabled = false;
-
-  const skyHeight = Math.floor(height * 0.72);
-  const bandHeight = Math.ceil(skyHeight / LOW_CROWN_SKY_BANDS.length);
-  for (let i = 0; i < LOW_CROWN_SKY_BANDS.length; i += 1) {
-    const bandY = i * bandHeight;
-    ctx.fillStyle = LOW_CROWN_SKY_BANDS[i];
-    ctx.fillRect(0, bandY, width, bandHeight);
-
-    if (i < LOW_CROWN_SKY_BANDS.length - 1) {
-      const seamY = bandY + bandHeight - 2;
-      ctx.fillStyle = LOW_CROWN_SKY_BANDS[i + 1];
-      for (let x = 0; x < width; x += 2) {
-        ctx.fillRect(x, seamY, 1, 1);
-        ctx.fillRect(x + 1, seamY + 1, 1, 1);
-      }
-    }
-  }
-
-  let mistY = skyHeight;
-  const mistHeights = [22, 26, height - skyHeight - 48];
-  for (let i = 0; i < HORIZON_MIST_BANDS.length; i += 1) {
-    const h = Math.max(1, mistHeights[i]);
-    ctx.fillStyle = HORIZON_MIST_BANDS[i];
-    ctx.fillRect(0, mistY, width, h);
-    mistY += h;
-  }
-
-  let seed = 295150;
-  const nextRand = (): number => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const starColors = ['#E8E2D4', '#9AD1C8', '#F2CC8F'];
-  for (let i = 0; i < 42; i += 1) {
-    const sx = Math.floor(nextRand() * width);
-    const sy = Math.floor(nextRand() * (skyHeight - 24));
-    ctx.fillStyle = starColors[i % starColors.length];
-    ctx.fillRect(sx, sy, 1, 1);
-  }
-
-  return offscreen;
-}
-
 export class PixelCanvasEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly bus: EventBus<EngineEventMap> | null;
   private readonly loop: GameLoop;
   private readonly camera: Camera;
-  private readonly backdropCanvas: HTMLCanvasElement | null;
+  private readonly parallaxRenderer: ParallaxRenderer;
 
   private activeMode: GameModeId;
   private regionId: number;
@@ -206,7 +130,8 @@ export class PixelCanvasEngine {
       },
       bus: this.bus,
     });
-    this.backdropCanvas = buildPrebakedBackdrop(
+    this.parallaxRenderer = new ParallaxRenderer(
+      options.initialParallaxPalette ?? LOW_CROWN_PARALLAX_PALETTE,
       this.canvas.width,
       this.canvas.height
     );
@@ -270,6 +195,14 @@ export class PixelCanvasEngine {
     return this.camera;
   }
 
+  public getParallaxRenderer(): ParallaxRenderer {
+    return this.parallaxRenderer;
+  }
+
+  public setParallaxPalette(palette: ParallaxPalette): void {
+    this.parallaxRenderer.setPalette(palette);
+  }
+
   public setCameraTarget(target: CameraTarget, snap = false): void {
     this.cameraTarget = { ...target };
     if (snap) {
@@ -285,6 +218,10 @@ export class PixelCanvasEngine {
     this.camera.setWorldBounds(bounds);
   }
 
+  public getMode(): GameModeId {
+    return this.activeMode;
+  }
+
   public setMode(mode: GameModeId): void {
     if (this.activeMode === mode) {
       return;
@@ -295,6 +232,10 @@ export class PixelCanvasEngine {
     }
   }
 
+  public getDifficulty(): DifficultyId {
+    return this.difficulty;
+  }
+
   public setDifficulty(difficulty: DifficultyId): void {
     if (this.difficulty === difficulty) {
       return;
@@ -303,6 +244,10 @@ export class PixelCanvasEngine {
     if (this.bus) {
       this.bus.emit('settings:difficultyChanged', { difficulty });
     }
+  }
+
+  public getRenderQuality(): RenderQualityId {
+    return this.renderQuality;
   }
 
   public setRenderQuality(
@@ -344,31 +289,22 @@ export class PixelCanvasEngine {
       return;
     }
     ctx.imageSmoothingEnabled = false;
-    const width = this.canvas.width;
-    const height = this.canvas.height;
-
-    if (this.backdropCanvas) {
-      ctx.drawImage(this.backdropCanvas, 0, 0);
-    } else {
-      ctx.fillStyle = LOW_CROWN_SKY_BANDS[0];
-      ctx.fillRect(0, 0, width, height);
-    }
-
     const tick = snapshot.tickCount || this.lastTickCount;
-    for (const star of TWINKLE_STARS) {
-      const phase = Math.floor((tick + star.phaseOffset) / 28) % 3;
-      ctx.fillStyle = star.color;
-      if (phase === 0) {
-        ctx.fillRect(star.x, star.y, 1, 1);
-      } else if (phase === 1) {
-        ctx.fillRect(star.x - 1, star.y, 3, 1);
-        ctx.fillRect(star.x, star.y - 1, 1, 3);
-      } else {
-        ctx.fillRect(star.x, star.y, 2, 2);
-      }
-    }
+
+    this.parallaxRenderer.renderBackground(
+      ctx,
+      this.camera,
+      this.renderQuality,
+      tick
+    );
 
     this.camera.applyTransform(ctx);
     this.camera.restoreTransform(ctx);
+
+    this.parallaxRenderer.renderForegroundAccents(
+      ctx,
+      this.camera,
+      this.renderQuality
+    );
   }
 }
