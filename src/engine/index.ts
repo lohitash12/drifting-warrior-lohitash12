@@ -26,6 +26,17 @@ export type {
   GameLoopSnapshot,
 } from './core/GameLoop';
 export {
+  CORE_BUFFERED_ACTIONS,
+  DEFAULT_BUFFERED_ACTIONS,
+  INPUT_BUFFER_WINDOW_MS,
+  INPUT_BUFFER_WINDOW_SEC,
+  InputBuffer,
+} from './core/InputBuffer';
+export type {
+  BufferedActionSnapshot,
+  InputBufferOptions,
+} from './core/InputBuffer';
+export {
   DEFAULT_KEYBINDS,
   DEFAULT_SECONDARY_ALIASES,
   INPUT_ACTIONS,
@@ -65,7 +76,31 @@ export type {
   QaSnapshotProvider,
   QaWorldBoundsSnapshot,
 } from './core/QaBridge';
-export { PARALLAX_FACTORS, PARALLAX_LAYER_SPECS, BAYER_2X2, LOW_CROWN_PARALLAX_PALETTE, ParallaxRenderer, computeParallaxOffsetX, computeParallaxOffsetY, hexToRgb, mixHexColors } from './render/ParallaxRenderer';
+export {
+  DEFAULT_THRUST_FALLBACK_X,
+  DEFAULT_THRUST_FALLBACK_Y,
+  DEFAULT_VECTOR_EPSILON,
+  clampVec2Magnitude,
+  computeOpposingAxis,
+  isFiniteVec2,
+  normalizeDirectionalInputs,
+  resolveSafeThrustAim,
+  safeNormalizeVec2,
+  vec2Dot,
+  vec2Length,
+} from './core/Vector2';
+export type { DirectionalInputFlags, Vec2 } from './core/Vector2';
+export {
+  PARALLAX_FACTORS,
+  PARALLAX_LAYER_SPECS,
+  BAYER_2X2,
+  LOW_CROWN_PARALLAX_PALETTE,
+  ParallaxRenderer,
+  computeParallaxOffsetX,
+  computeParallaxOffsetY,
+  hexToRgb,
+  mixHexColors,
+} from './render/ParallaxRenderer';
 export type {
   ParallaxLayerSpec,
   ParallaxPalette,

@@ -14,8 +14,10 @@ import {
 } from './Camera';
 import { eventBus, type EngineEventMap, type EventBus } from './EventBus';
 import { GameLoop, type GameLoopSnapshot } from './GameLoop';
-import { InputManager } from './InputManager';
+import { InputBuffer } from './InputBuffer';
+import { InputManager, type ThrustAimVector } from './InputManager';
 import type { QaSnapshot } from './QaBridge';
+import { resolveSafeThrustAim } from './Vector2';
 
 export interface CanvasDisplayMetrics {
   width: number;
@@ -81,6 +83,7 @@ export class PixelCanvasEngine {
   private readonly loop: GameLoop;
   private readonly camera: Camera;
   private readonly inputManager: InputManager;
+  private readonly inputBuffer: InputBuffer;
   private readonly parallaxRenderer: ParallaxRenderer;
 
   private activeMode: GameModeId;
@@ -141,6 +144,7 @@ export class PixelCanvasEngine {
       virtualWidth: this.canvas.width,
       virtualHeight: this.canvas.height,
     });
+    this.inputBuffer = new InputBuffer();
     this.parallaxRenderer = new ParallaxRenderer(
       options.initialParallaxPalette ?? LOW_CROWN_PARALLAX_PALETTE,
       this.canvas.width,
@@ -154,6 +158,7 @@ export class PixelCanvasEngine {
       onUpdate: (dt, tickCount) => {
         this.lastTickCount = tickCount;
         this.inputManager.update(dt);
+        this.inputBuffer.update(dt, this.inputManager);
         if (this.inputManager.wasActionJustPressed('toggleLowRender')) {
           const nextQuality: RenderQualityId =
             this.renderQuality === 'LowRender'
@@ -184,6 +189,7 @@ export class PixelCanvasEngine {
 
   public pause(reason = 'manual'): void {
     this.loop.pause(reason);
+    this.inputBuffer.clear();
   }
 
   public resume(reason = 'manual'): void {
@@ -193,6 +199,7 @@ export class PixelCanvasEngine {
   public destroy(): void {
     this.destroyed = true;
     this.loop.stop();
+    this.inputBuffer.clear();
     this.inputManager.destroy();
   }
 
@@ -218,6 +225,23 @@ export class PixelCanvasEngine {
 
   public getInputManager(): InputManager {
     return this.inputManager;
+  }
+
+  public getInputBuffer(): InputBuffer {
+    return this.inputBuffer;
+  }
+
+  public getSafeThrustAimVector(
+    originWorldX: number,
+    originWorldY: number,
+    facing: 1 | -1 = 1
+  ): ThrustAimVector {
+    const rawAim = this.inputManager.getThrustAimVector(
+      originWorldX,
+      originWorldY,
+      facing
+    );
+    return resolveSafeThrustAim(rawAim, facing);
   }
 
   public getParallaxRenderer(): ParallaxRenderer {
