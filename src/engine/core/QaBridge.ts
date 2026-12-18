@@ -100,6 +100,18 @@ function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
           ),
         }
       : undefined,
+    heroSpriteSize:
+      raw.heroSpriteSize !== undefined
+        ? Math.max(
+            1,
+            Math.floor(
+              finiteOrFallback(
+                raw.heroSpriteSize,
+                ENGINE_CONSTANTS.HERO_SPRITE_SIZE
+              )
+            )
+          )
+        : undefined,
     worldBounds: raw.worldBounds
       ? {
           width: Math.max(

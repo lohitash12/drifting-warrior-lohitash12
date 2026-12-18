@@ -91,6 +91,28 @@ export {
 } from './core/Vector2';
 export type { DirectionalInputFlags, Vec2 } from './core/Vector2';
 export {
+  HERO_ENTITY_DEFAULTS,
+  HeroEntity,
+  LOW_CROWN_FLOOR_PAD,
+  LOW_CROWN_FLOOR_PALETTE,
+  LowCrownFloorPadRenderer,
+  createLowCrownFloorPad,
+} from './entities/HeroEntity';
+export type {
+  FloorPadMaterial,
+  HeroBounds,
+  HeroEntityOptions,
+  LowCrownTileVariant,
+  SolidFloorPad,
+} from './entities/HeroEntity';
+export {
+  HERO_SPRITE_DIMENSIONS,
+  HERO_SPRITE_PALETTE,
+  HeroSpriteRenderer,
+  createHeroSpriteRenderer,
+} from './render/HeroSpriteRenderer';
+export type { HeroFacing, HeroRenderPose } from './render/HeroSpriteRenderer';
+export {
   PARALLAX_FACTORS,
   PARALLAX_LAYER_SPECS,
   BAYER_2X2,

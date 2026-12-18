@@ -1,6 +1,13 @@
 import type { DifficultyId, GameModeId, RenderQualityId } from '../../state';
 import { ENGINE_CONSTANTS } from '../constants';
 import {
+  HERO_ENTITY_DEFAULTS,
+  HeroEntity,
+  LowCrownFloorPadRenderer,
+  createLowCrownFloorPad,
+  type SolidFloorPad,
+} from '../entities/HeroEntity';
+import {
   LOW_CROWN_PARALLAX_PALETTE,
   ParallaxRenderer,
   type ParallaxPalette,
@@ -34,6 +41,7 @@ export interface PixelCanvasEngineOptions {
   initialDifficulty?: DifficultyId;
   initialRenderQuality?: RenderQualityId;
   initialParallaxPalette?: ParallaxPalette;
+  initialFloorPad?: Partial<Omit<SolidFloorPad, 'isSolid'>>;
 }
 
 export function computeCanvasDisplayMetrics(
@@ -85,6 +93,9 @@ export class PixelCanvasEngine {
   private readonly inputManager: InputManager;
   private readonly inputBuffer: InputBuffer;
   private readonly parallaxRenderer: ParallaxRenderer;
+  private readonly lowCrownFloorPad: SolidFloorPad;
+  private readonly floorPadRenderer: LowCrownFloorPadRenderer;
+  private readonly hero: HeroEntity;
 
   private activeMode: GameModeId;
   private regionId: number;
@@ -93,6 +104,7 @@ export class PixelCanvasEngine {
   private renderQuality: RenderQualityId;
   private lastStandardRenderQuality: Exclude<RenderQualityId, 'LowRender'>;
   private cameraTarget: CameraTarget;
+  private cameraFollowsHero = true;
   private lastTickCount = 0;
   private destroyed = false;
 
@@ -115,11 +127,23 @@ export class PixelCanvasEngine {
     this.renderQuality = options.initialRenderQuality ?? 'High';
     this.lastStandardRenderQuality =
       this.renderQuality === 'LowRender' ? 'High' : this.renderQuality;
+
+    this.lowCrownFloorPad = createLowCrownFloorPad(options.initialFloorPad);
+    this.floorPadRenderer = new LowCrownFloorPadRenderer();
+    this.hero = new HeroEntity({
+      x: this.lowCrownFloorPad.x + this.lowCrownFloorPad.width * 0.5,
+      y:
+        this.lowCrownFloorPad.y -
+        HERO_ENTITY_DEFAULTS.HITBOX_HEIGHT * 0.5,
+      grounded: true,
+      bus: this.bus,
+    });
+
     this.cameraTarget = {
-      x: this.canvas.width * 0.5,
-      y: this.canvas.height * 0.5,
-      vx: 0,
-      vy: 0,
+      x: this.hero.x,
+      y: this.hero.y,
+      vx: this.hero.vx,
+      vy: this.hero.vy,
     };
     this.camera = new Camera({
       viewportWidth: this.canvas.width,
@@ -165,6 +189,14 @@ export class PixelCanvasEngine {
               ? this.lastStandardRenderQuality
               : 'LowRender';
           this.setRenderQuality(nextQuality, false);
+        }
+        if (this.cameraFollowsHero) {
+          this.cameraTarget = {
+            x: this.hero.x,
+            y: this.hero.y,
+            vx: this.hero.vx,
+            vy: this.hero.vy,
+          };
         }
         this.camera.update(dt, this.cameraTarget);
         this.inputManager.endStep();
@@ -231,6 +263,18 @@ export class PixelCanvasEngine {
     return this.inputBuffer;
   }
 
+  public getHero(): HeroEntity {
+    return this.hero;
+  }
+
+  public getLowCrownFloorPad(): SolidFloorPad {
+    return { ...this.lowCrownFloorPad };
+  }
+
+  public getFloorPads(): readonly SolidFloorPad[] {
+    return [this.lowCrownFloorPad];
+  }
+
   public getSafeThrustAimVector(
     originWorldX: number,
     originWorldY: number,
@@ -252,7 +296,12 @@ export class PixelCanvasEngine {
     this.parallaxRenderer.setPalette(palette);
   }
 
+  public setCameraFollowHero(follow: boolean): void {
+    this.cameraFollowsHero = follow;
+  }
+
   public setCameraTarget(target: CameraTarget, snap = false): void {
+    this.cameraFollowsHero = false;
     this.cameraTarget = { ...target };
     if (snap) {
       this.camera.snapTo(target.x, target.y, target.vx ?? 0, target.vy ?? 0);
@@ -326,6 +375,7 @@ export class PixelCanvasEngine {
       canvasWidth: this.canvas.width,
       canvasHeight: this.canvas.height,
       camera: this.camera.getSnapshot(),
+      heroSpriteSize: this.hero.spriteSize,
       worldBounds: {
         width: bounds.width,
         height: bounds.height,
@@ -351,6 +401,12 @@ export class PixelCanvasEngine {
     );
 
     this.camera.applyTransform(ctx);
+    this.floorPadRenderer.renderPad(
+      ctx,
+      this.lowCrownFloorPad,
+      this.renderQuality
+    );
+    this.hero.render(ctx, tick);
     this.camera.restoreTransform(ctx);
 
     this.parallaxRenderer.renderForegroundAccents(
