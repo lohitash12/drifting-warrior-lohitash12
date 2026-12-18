@@ -37,6 +37,10 @@ export interface QaHatSnapshot {
 }
 
 export interface QaWorldBoundsSnapshot {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
   width: number;
   height: number;
 }
@@ -115,6 +119,31 @@ function sanitizePlayerSnapshot(
   return sanitized;
 }
 
+function sanitizeWorldBounds(
+  raw: QaWorldBoundsSnapshot
+): QaWorldBoundsSnapshot {
+  const minX = finiteOrFallback(raw.minX, 0);
+  const minY = finiteOrFallback(raw.minY, 0);
+  const fallbackWidth = Number.isFinite(raw.maxX)
+    ? raw.maxX - minX
+    : ENGINE_CONSTANTS.VIRTUAL_WIDTH;
+  const fallbackHeight = Number.isFinite(raw.maxY)
+    ? raw.maxY - minY
+    : ENGINE_CONSTANTS.VIRTUAL_HEIGHT;
+  const width = Math.max(1, finiteOrFallback(raw.width, fallbackWidth));
+  const height = Math.max(1, finiteOrFallback(raw.height, fallbackHeight));
+  const maxX = finiteOrFallback(raw.maxX, minX + width);
+  const maxY = finiteOrFallback(raw.maxY, minY + height);
+  return {
+    minX,
+    maxX,
+    minY,
+    maxY,
+    width,
+    height,
+  };
+}
+
 function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
   const sanitized: QaSnapshot = {
     ...raw,
@@ -156,19 +185,7 @@ function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
       raw.floorY !== undefined ? finiteOrFallback(raw.floorY, 0) : undefined,
     player: raw.player ? sanitizePlayerSnapshot(raw.player) : undefined,
     worldBounds: raw.worldBounds
-      ? {
-          width: Math.max(
-            1,
-            finiteOrFallback(raw.worldBounds.width, ENGINE_CONSTANTS.VIRTUAL_WIDTH)
-          ),
-          height: Math.max(
-            1,
-            finiteOrFallback(
-              raw.worldBounds.height,
-              ENGINE_CONSTANTS.VIRTUAL_HEIGHT
-            )
-          ),
-        }
+      ? sanitizeWorldBounds(raw.worldBounds)
       : undefined,
   };
   return sanitized;

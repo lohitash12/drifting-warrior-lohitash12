@@ -20,7 +20,7 @@ export type {
   GameLoopOptions,
   GameLoopSnapshot,
 } from './core/GameLoop';
-export {
+export { 
   CORE_BUFFERED_ACTIONS,
   DEFAULT_BUFFERED_ACTIONS,
   INPUT_BUFFER_WINDOW_MS,
@@ -117,6 +117,15 @@ export type {
   CollisionWorldLimits,
   PhysicsBody,
 } from './physics/CollisionSolver';
+export {
+  PLAYER_PHYSICS_CONSTANTS,
+  PlayerController,
+} from './physics/PlayerController';
+export type {
+  PlayerControllerOptions,
+  PlayerPhysicsTelemetry,
+  PlayerStepResult,
+} from './physics/PlayerController';
 export {
   HERO_SPRITE_DIMENSIONS,
   HERO_SPRITE_PALETTE,

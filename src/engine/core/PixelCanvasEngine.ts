@@ -7,10 +7,8 @@ import {
   createLowCrownFloorPad,
   type SolidFloorPad,
 } from '../entities/HeroEntity';
-import {
-  COLLISION_CONSTANTS,
-  CollisionSolver,
-} from '../physics/CollisionSolver';
+import { CollisionSolver } from '../physics/CollisionSolver';
+import { PlayerController } from '../physics/PlayerController';
 import {
   LOW_CROWN_PARALLAX_PALETTE,
   ParallaxRenderer,
@@ -102,6 +100,7 @@ export class PixelCanvasEngine {
   private readonly floorPadRenderer: LowCrownFloorPadRenderer;
   private readonly collisionSolver: CollisionSolver;
   private readonly hero: HeroEntity;
+  private readonly playerController: PlayerController;
 
   private activeMode: GameModeId;
   private regionId: number;
@@ -178,6 +177,13 @@ export class PixelCanvasEngine {
       virtualHeight: this.canvas.height,
     });
     this.inputBuffer = new InputBuffer();
+    this.playerController = new PlayerController({
+      hero: this.hero,
+      inputManager: this.inputManager,
+      inputBuffer: this.inputBuffer,
+      collisionSolver: this.collisionSolver,
+      bus: this.bus,
+    });
     this.parallaxRenderer = new ParallaxRenderer(
       options.initialParallaxPalette ?? LOW_CROWN_PARALLAX_PALETTE,
       this.canvas.width,
@@ -200,19 +206,19 @@ export class PixelCanvasEngine {
           this.setRenderQuality(nextQuality, false);
         }
 
-        this.hero.vy = Math.min(
-          COLLISION_CONSTANTS.DEFAULT_MAX_FALL_SPEED,
-          this.hero.vy + COLLISION_CONSTANTS.DEFAULT_FALL_GRAVITY * dt
-        );
-        const collision = this.collisionSolver.resolveMovement(
-          this.hero,
-          dt,
-          this.worldColliders
-        );
-        if (collision.grounded) {
+        const worldBounds = this.camera.getWorldBounds();
+        this.playerController.update(dt, this.worldColliders, {
+          minX: worldBounds.minX,
+          maxX: worldBounds.minX + worldBounds.width,
+          minY: worldBounds.minY,
+          clampBottom: false,
+        });
+        if (this.hero.y > worldBounds.minY + worldBounds.height + 64) {
+          this.hero.x = this.lowCrownFloorPad.x + this.lowCrownFloorPad.width * 0.5;
+          this.hero.vx = 0;
+          this.hero.placeFeetOnFloor(this.lowCrownFloorPad.y);
           this.hero.setState('GroundIdle');
-        } else if (this.hero.state === 'GroundIdle') {
-          this.hero.setState('AirborneDrift');
+          this.playerController.resetMotionState();
         }
 
         if (this.cameraFollowsHero) {
@@ -290,6 +296,10 @@ export class PixelCanvasEngine {
 
   public getCollisionSolver(): CollisionSolver {
     return this.collisionSolver;
+  }
+
+  public getPlayerController(): PlayerController {
+    return this.playerController;
   }
 
   public getHero(): HeroEntity {
@@ -419,6 +429,10 @@ export class PixelCanvasEngine {
       floorY: this.lowCrownFloorPad.y,
       player: this.hero.getQaPlayerSnapshot(),
       worldBounds: {
+        minX: bounds.minX,
+        maxX: bounds.minX + bounds.width,
+        minY: bounds.minY,
+        maxY: bounds.minY + bounds.height,
         width: bounds.width,
         height: bounds.height,
       },
