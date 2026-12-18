@@ -14,12 +14,7 @@ export type {
   EventHandler,
   Unsubscribe,
 } from './core/EventBus';
-export {
-  DEFAULT_MAX_SUB_STEPS,
-  FIXED_TIMESTEP_SEC,
-  GameLoop,
-  MAX_FRAME_DELTA_SEC,
-} from './core/GameLoop';
+export { DEFAULT_MAX_SUB_STEPS, FIXED_TIMESTEP_SEC, GameLoop, MAX_FRAME_DELTA_SEC } from './core/GameLoop';
 export type {
   GameLoopCallbacks,
   GameLoopOptions,
@@ -105,6 +100,23 @@ export type {
   LowCrownTileVariant,
   SolidFloorPad,
 } from './entities/HeroEntity';
+export {
+  COLLISION_CONSTANTS,
+  CollisionSolver,
+  aabbIntersects,
+  getBodyBounds,
+  getColliderBounds,
+  probeGroundSupport,
+} from './physics/CollisionSolver';
+export type {
+  AabbBounds,
+  ColliderRect,
+  CollisionContact,
+  CollisionResult,
+  CollisionSolveOptions,
+  CollisionWorldLimits,
+  PhysicsBody,
+} from './physics/CollisionSolver';
 export {
   HERO_SPRITE_DIMENSIONS,
   HERO_SPRITE_PALETTE,

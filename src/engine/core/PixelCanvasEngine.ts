@@ -8,6 +8,10 @@ import {
   type SolidFloorPad,
 } from '../entities/HeroEntity';
 import {
+  COLLISION_CONSTANTS,
+  CollisionSolver,
+} from '../physics/CollisionSolver';
+import {
   LOW_CROWN_PARALLAX_PALETTE,
   ParallaxRenderer,
   type ParallaxPalette,
@@ -94,7 +98,9 @@ export class PixelCanvasEngine {
   private readonly inputBuffer: InputBuffer;
   private readonly parallaxRenderer: ParallaxRenderer;
   private readonly lowCrownFloorPad: SolidFloorPad;
+  private readonly worldColliders: SolidFloorPad[];
   private readonly floorPadRenderer: LowCrownFloorPadRenderer;
+  private readonly collisionSolver: CollisionSolver;
   private readonly hero: HeroEntity;
 
   private activeMode: GameModeId;
@@ -129,7 +135,9 @@ export class PixelCanvasEngine {
       this.renderQuality === 'LowRender' ? 'High' : this.renderQuality;
 
     this.lowCrownFloorPad = createLowCrownFloorPad(options.initialFloorPad);
+    this.worldColliders = [this.lowCrownFloorPad];
     this.floorPadRenderer = new LowCrownFloorPadRenderer();
+    this.collisionSolver = new CollisionSolver();
     this.hero = new HeroEntity({
       x: this.lowCrownFloorPad.x + this.lowCrownFloorPad.width * 0.5,
       y:
@@ -138,6 +146,7 @@ export class PixelCanvasEngine {
       grounded: true,
       bus: this.bus,
     });
+    this.collisionSolver.resolveMovement(this.hero, 0, this.worldColliders);
 
     this.cameraTarget = {
       x: this.hero.x,
@@ -190,6 +199,22 @@ export class PixelCanvasEngine {
               : 'LowRender';
           this.setRenderQuality(nextQuality, false);
         }
+
+        this.hero.vy = Math.min(
+          COLLISION_CONSTANTS.DEFAULT_MAX_FALL_SPEED,
+          this.hero.vy + COLLISION_CONSTANTS.DEFAULT_FALL_GRAVITY * dt
+        );
+        const collision = this.collisionSolver.resolveMovement(
+          this.hero,
+          dt,
+          this.worldColliders
+        );
+        if (collision.grounded) {
+          this.hero.setState('GroundIdle');
+        } else if (this.hero.state === 'GroundIdle') {
+          this.hero.setState('AirborneDrift');
+        }
+
         if (this.cameraFollowsHero) {
           this.cameraTarget = {
             x: this.hero.x,
@@ -263,6 +288,10 @@ export class PixelCanvasEngine {
     return this.inputBuffer;
   }
 
+  public getCollisionSolver(): CollisionSolver {
+    return this.collisionSolver;
+  }
+
   public getHero(): HeroEntity {
     return this.hero;
   }
@@ -272,7 +301,18 @@ export class PixelCanvasEngine {
   }
 
   public getFloorPads(): readonly SolidFloorPad[] {
-    return [this.lowCrownFloorPad];
+    return [...this.worldColliders];
+  }
+
+  public addFloorPad(pad: SolidFloorPad): void {
+    this.worldColliders.push(pad);
+  }
+
+  public setWorldColliders(colliders: readonly SolidFloorPad[]): void {
+    this.worldColliders.length = 0;
+    for (const col of colliders) {
+      this.worldColliders.push(col);
+    }
   }
 
   public getSafeThrustAimVector(
@@ -376,6 +416,8 @@ export class PixelCanvasEngine {
       canvasHeight: this.canvas.height,
       camera: this.camera.getSnapshot(),
       heroSpriteSize: this.hero.spriteSize,
+      floorY: this.lowCrownFloorPad.y,
+      player: this.hero.getQaPlayerSnapshot(),
       worldBounds: {
         width: bounds.width,
         height: bounds.height,
@@ -401,11 +443,13 @@ export class PixelCanvasEngine {
     );
 
     this.camera.applyTransform(ctx);
-    this.floorPadRenderer.renderPad(
-      ctx,
-      this.lowCrownFloorPad,
-      this.renderQuality
-    );
+    for (let i = 0; i < this.worldColliders.length; i += 1) {
+      this.floorPadRenderer.renderPad(
+        ctx,
+        this.worldColliders[i],
+        this.renderQuality
+      );
+    }
     this.hero.render(ctx, tick);
     this.camera.restoreTransform(ctx);
 

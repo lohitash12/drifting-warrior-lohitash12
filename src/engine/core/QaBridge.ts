@@ -75,6 +75,46 @@ function finiteOrFallback(value: number, fallback: number): number {
   return Number.isFinite(value) ? value : fallback;
 }
 
+function sanitizePlayerSnapshot(
+  raw: QaPlayerSnapshot
+): QaPlayerSnapshot {
+  const sanitized: QaPlayerSnapshot = {
+    x: finiteOrFallback(raw.x, 0),
+    y: finiteOrFallback(raw.y, 0),
+    vx: finiteOrFallback(raw.vx, 0),
+    vy: finiteOrFallback(raw.vy, 0),
+    width: Math.max(
+      1,
+      finiteOrFallback(raw.width, ENGINE_CONSTANTS.HERO_HITBOX_WIDTH)
+    ),
+    height: Math.max(
+      1,
+      finiteOrFallback(raw.height, ENGINE_CONSTANTS.HERO_HITBOX_HEIGHT)
+    ),
+    grounded: Boolean(raw.grounded),
+    state: raw.state ?? 'GroundIdle',
+  };
+  if (raw.facing === 1 || raw.facing === -1) {
+    sanitized.facing = raw.facing;
+  }
+  if (raw.stamina !== undefined) {
+    sanitized.stamina = finiteOrFallback(raw.stamina, 0);
+  }
+  if (raw.maxStamina !== undefined) {
+    sanitized.maxStamina = Math.max(1, finiteOrFallback(raw.maxStamina, 100));
+  }
+  if (raw.isStaminaLocked !== undefined) {
+    sanitized.isStaminaLocked = Boolean(raw.isStaminaLocked);
+  }
+  if (raw.hp !== undefined) {
+    sanitized.hp = finiteOrFallback(raw.hp, 0);
+  }
+  if (raw.maxHp !== undefined) {
+    sanitized.maxHp = Math.max(1, finiteOrFallback(raw.maxHp, 100));
+  }
+  return sanitized;
+}
+
 function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
   const sanitized: QaSnapshot = {
     ...raw,
@@ -112,6 +152,9 @@ function sanitizeSnapshot(raw: QaSnapshot): QaSnapshot {
             )
           )
         : undefined,
+    floorY:
+      raw.floorY !== undefined ? finiteOrFallback(raw.floorY, 0) : undefined,
+    player: raw.player ? sanitizePlayerSnapshot(raw.player) : undefined,
     worldBounds: raw.worldBounds
       ? {
           width: Math.max(
